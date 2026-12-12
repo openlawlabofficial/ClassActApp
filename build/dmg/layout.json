@@ -1,0 +1,10 @@
+{
+  "comment": "The macOS disk image window, in points. Read by electron-builder.config.cjs (icon positions) and scripts/desktop/installer-art.mjs (the background drawn around them). Positions are icon centres, from the top left of the window's content. electron-builder makes the whole window, title bar included, the background's size, so the background is drawn titleBar points taller than the visible height: Finder's title bar takes that strip, and the content shows exactly width \u00d7 height.",
+  "width": 660,
+  "height": 400,
+  "titleBar": 28,
+  "iconSize": 96,
+  "textSize": 12,
+  "app": { "x": 170, "y": 166 },
+  "applications": { "x": 490, "y": 166 }
+}

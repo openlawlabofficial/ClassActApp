@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+    "color-no-invalid-hex": true,
+    "declaration-block-no-duplicate-properties": [true, { "ignore": ["consecutive-duplicates-with-different-syntaxes"] }],
+    "no-duplicate-selectors": true,
+    "block-no-empty": true,
+    "selector-pseudo-class-no-unknown": true,
+    "property-no-unknown": [true, { "ignoreProperties": ["field-sizing", "line-clamp", "text-size-adjust"] }],
+    "unit-no-unknown": true
+  },
+  "overrides": [
+    {
+      "files": ["styles/tokens.css"],
+      "rules": { "color-no-hex": null }
+    },
+    {
+      "files": ["styles/submissions.css"],
+      "rules": { "no-duplicate-selectors": null }
+    }
+  ]
+}

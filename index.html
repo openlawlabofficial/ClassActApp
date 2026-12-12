@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Plan class actions: campaigns, participants, evidence, deadlines and court submissions, stored on this device." />
+    <meta name="theme-color" content="#182632" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob:;
+        font-src 'self';
+        connect-src 'self';
+        worker-src 'self';
+        frame-ancestors 'none';
+        form-action 'self';
+        base-uri 'self';
+      "
+    />
+    <title>ClassAct</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="app-bar" id="app-bar"></header>
+
+    <main id="main" class="app-main" tabindex="-1">
+      <section id="campaigns" class="view" data-title="Campaigns" hidden></section>
+      <section id="import" class="view" data-title="Import data" hidden></section>
+
+      <section id="settings" class="view settings-page" data-title="Settings" hidden>
+        <div class="page">
+          <header class="page-header">
+            <div class="page-header__text">
+              <h1 class="page-title">Settings</h1>
+              <p class="page-subtitle">Preferences for ClassAct on this device.</p>
+            </div>
+          </header>
+
+          <section class="section" aria-labelledby="settings-courtlistener-title">
+            <div class="section__header">
+              <div>
+                <h2 class="section__title" id="settings-courtlistener-title">CourtListener</h2>
+                <p class="section__description">
+                  Needed to search and import filed documents from the RECAP archive.
+                  <a href="https://www.courtlistener.com/register/" target="_blank" rel="noopener noreferrer">Create an account</a>,
+                  then copy your <a href="https://www.courtlistener.com/profile/api-token/" target="_blank" rel="noopener noreferrer">API token</a>.
+                </p>
+              </div>
+            </div>
+            <form id="courtlistener-settings" class="token-form">
+              <div class="token-form__row">
+                <label class="field" for="courtlistener-api-token">
+                  API token
+                  <input id="courtlistener-api-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API token" aria-describedby="courtlistener-token-help" />
+                </label>
+                <button class="button" type="submit">Save token</button>
+                <button id="courtlistener-token-remove" class="button button--danger-secondary" type="button">Remove token</button>
+              </div>
+              <p id="courtlistener-token-help" class="field__hint">Saved in this browser and sent through the ClassAct server to CourtListener for searches and OCR text. Anyone who can use this browser profile can read it.</p>
+              <p id="courtlistener-token-status" class="status-line" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <div id="settings-sections" class="page"></div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="view" data-title="Overview" hidden></section>
+
+        <!-- Documents: drafting, Review and templates. The list is rendered by
+             screens/documents.js; the New document form below is wired by app.js. -->
+        <section id="documents" class="view" data-title="Documents" hidden>
+          <div class="page documents-page">
+            <header class="page-header">
+              <div class="page-header__text">
+                <h1 class="page-title" id="documents-title">Documents</h1>
+                <p class="page-subtitle">Draft and review filings in Document and Structure view, from a template, a RECAP filing or a blank page.</p>
+              </div>
+              <div class="page-actions">
+                <button id="submission-add-toggle" class="button" type="button"><i data-icon="filePlus"></i>New document</button>
+              </div>
+            </header>
+            <div id="documents-list" class="documents-page__body"></div>
+          </div>
+          <div
+            id="submission-modal"
+            class="timeline-modal hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submission-modal-title"
+          >
+            <div id="submission-modal-overlay" class="timeline-modal__overlay"></div>
+            <div class="timeline-modal__content">
+              <div class="timeline-modal__header">
+                <div>
+                  <h2 id="submission-modal-title">New document</h2>
+                  <p class="meta">Name it and say when it is due. You choose a template, a filing from RECAP or a blank page next.</p>
+                </div>
+                <button id="submission-modal-close" class="button button--secondary" type="button">
+                  Close
+                </button>
+              </div>
+              <div class="submission-modal__body">
+                <form id="submission-form" class="form submission-form">
+                  <div class="form-grid">
+                    <label>
+                      Document title
+                      <input
+                        name="title"
+                        type="text"
+                        placeholder="e.g. Preliminary approval brief"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Due date
+                      <input name="date" type="date" required />
+                    </label>
+                    <label>
+                      Due time (optional)
+                      <input name="time" type="time" />
+                    </label>
+                    <label>
+                      Deadline type
+                      <select name="hardness">
+                        <option value="soft">Soft deadline</option>
+                        <option value="hard">Hard deadline</option>
+                      </select>
+                    </label>
+                    <label>
+                      Document type
+                      <select name="submissionType" id="submission-form-type" required></select>
+                    </label>
+                    <label id="submission-form-custom-type-label" class="hidden">
+                      Custom document type
+                      <input
+                        name="submissionTypeCustom"
+                        type="text"
+                        placeholder="Enter custom document type"
+                      />
+                    </label>
+                    <label class="full">
+                      Description
+                      <textarea
+                        name="description"
+                        rows="4"
+                        placeholder="Add supporting context or next steps."
+                      ></textarea>
+                    </label>
+                  </div>
+                  <label class="checkbox-field">
+                    <input type="checkbox" name="addToTimeline" />
+                    Add the due date to the campaign schedule as a deadline.
+                  </label>
+                  <div class="form-actions submission-form__actions">
+                    <button type="submit">Create document</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="submission-draft" class="view hidden">
+          <!-- Editor bar: where you are, the panels, and what comes next. -->
+          <header class="draft-bar" id="submission-status-panel">
+            <button id="submission-draft-back" class="draft-bar__back" type="button" title="Back to Documents">
+              <i data-icon="arrowLeft"></i><span data-editor-back-label>Documents</span>
+            </button>
+            <div class="draft-bar__identity">
+              <div class="draft-bar__title-row">
+                <span id="submission-status-badge" class="submission-status__badge submission-status__badge--draft">Draft</span>
+                <h2 id="submission-draft-title">Draft submission</h2>
+                <span id="submission-deadline-badge" class="submission-status__deadline"></span>
+              </div>
+              <p class="draft-bar__meta">
+                <span id="submission-draft-meta"></span>
+                <span id="submission-draft-file"></span>
+                <span id="submission-draft-description"></span>
+              </p>
+            </div>
+            <div class="draft-bar__actions">
+              <div class="draft-bar__panels" role="group" aria-label="Panels">
+                <button id="submission-draft-sidebar-toggle" class="draft-bar__toggle" type="button" aria-pressed="false" aria-controls="submission-draft-sidebar" title="Show participants, filings and evidence beside the document">
+                  <i data-icon="panelLeft"></i><span>Sources</span>
+                </button>
+                <button id="submission-draft-tree-sidebar-toggle" class="draft-bar__toggle" type="button" aria-pressed="false" aria-controls="submission-draft-tree-sidebar" title="Show the document outline">
+                  <i data-icon="panelRight"></i><span>Outline</span>
+                </button>
+                <button id="submission-draft-sidebars-toggle" class="draft-bar__toggle" type="button" aria-pressed="false" title="Focus: hide every panel">
+                  <i data-icon="focus"></i><span>Focus</span>
+                </button>
+              </div>
+              <button id="submission-draft-settings" class="draft-bar__icon" type="button" aria-haspopup="dialog" aria-controls="submission-draft-settings-modal" aria-label="Editor settings" title="Editor settings">
+                <i data-icon="settings" data-icon-size="18"></i>
+              </button>
+              <button id="submission-save-exit" class="button button--secondary draft-bar__button" type="button">
+                <i data-icon="save"></i><span>Save and exit</span>
+              </button>
+              <button id="submission-move-review" class="button draft-bar__button" type="button">
+                <span>Move to Review</span><i data-icon="arrowRight"></i>
+              </button>
+            </div>
+            <div class="draft-bar__checklist" id="submission-status-checklist">
+              <span id="submission-checklist-progress" class="draft-bar__progress">0 of 3</span>
+              <ul id="submission-checklist-items" class="draft-bar__checks" aria-label="Checklist">
+                <li class="submission-status__checklist-item" data-check="content">
+                  <span class="submission-status__check-icon" id="check-content" aria-hidden="true">&#9711;</span>Content
+                </li>
+                <li class="submission-status__checklist-item" data-check="validation">
+                  <span class="submission-status__check-icon" id="check-validation" aria-hidden="true">&#9711;</span>No errors
+                </li>
+                <li class="submission-status__checklist-item" data-check="review">
+                  <span class="submission-status__check-icon" id="check-review" aria-hidden="true">&#9711;</span>Reviewed
+                </li>
+              </ul>
+            </div>
+          </header>
+
+          <div class="draft-layout" id="submission-draft-layout">
+            <aside class="draft-sidebar is-collapsed" id="submission-draft-sidebar" aria-label="Submission sources">
+              <button id="submission-draft-sidebar-float-toggle" class="draft-panel__close" type="button" aria-expanded="false" aria-label="Close the sources panel" title="Close"><i data-icon="x"></i></button>
+              <div class="panel">
+                <div class="draft-sidebar__intro">
+                  <h2>Sources</h2>
+                  <p class="meta">Participants, filings and evidence for this campaign. Type <kbd>/</kbd> in the document to insert a filing part.</p>
+                </div>
+                <div class="draft-sidebar__panel" id="submission-sidebar-panel-data" data-sidebar-panel="data">
+                  <div class="search-bar">
+                    <input
+                      id="submission-search-input"
+                      type="search"
+                      placeholder="Search participants, filings, and evidence"
+                    />
+                    <button id="submission-search-clear" type="button">Clear</button>
+                  </div>
+                  <div class="search-filters submission-filters">
+                    <label class="field">
+                      Content
+                      <select id="submission-filter-type">
+                        <option value="all">All</option>
+                        <option value="participant">Participants</option>
+                        <option value="filing">Filings</option>
+                        <option value="asset">Participant assets</option>
+                        <option value="unassigned">Unassigned assets</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="draft-sidebar__results">
+                    <div class="draft-sidebar__results-header">
+                      <h3>Results</h3>
+                      <div class="draft-sidebar__results-actions">
+                        <span id="submission-sidebar-count" class="pill">0</span>
+                      </div>
+                    </div>
+                    <div id="submission-sidebar-results" class="empty">Select a campaign to load participants.</div>
+                  </div>
+                </div>
+                <div
+                  class="draft-sidebar__panel is-hidden"
+                  id="submission-sidebar-panel-packet"
+                  data-sidebar-panel="packet"
+                >
+                  <div class="draft-sidebar__results">
+                    <div class="draft-sidebar__results-header">
+                      <h3>Packet</h3>
+                      <div class="draft-sidebar__results-actions">
+                        <span id="submission-sidebar-packet-count" class="pill">0</span>
+                      </div>
+                    </div>
+                    <div id="submission-sidebar-packet-results" class="empty">
+                      No items in the packet yet. Use “Edit submission packet” to add items.
+                    </div>
+                  </div>
+                </div>
+                <div class="draft-sidebar__tabs" role="tablist" aria-label="Submission insertion tabs">
+                  <button
+                    id="submission-sidebar-tab-data"
+                    class="draft-sidebar__tab is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-sidebar-tab="data"
+                  >
+                    Data
+                  </button>
+                  <button
+                    id="submission-sidebar-tab-packet"
+                    class="draft-sidebar__tab is-hidden"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-sidebar-tab="packet"
+                  >
+                    Packet
+                  </button>
+                </div>
+              </div>
+            </aside>
+            <div class="draft-main">
+              <div class="draft-editor">
+                  <div class="draft-writing-space">
+                    <!-- One ribbon for both views. A control works in the
+                         views named by the nearest data-views (default:
+                         Document view only); elsewhere it is disabled. -->
+                    <div id="document-ribbon" class="document-ribbon" data-view="document">
+                      <div class="document-ribbon__nav">
+                        <div class="document-ribbon__qat" role="group" aria-label="Quick access" data-views="document structure">
+                          <button id="draft-history-undo" class="rb rb--icon" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-icon="undo"></i></button>
+                          <button id="draft-history-redo" class="rb rb--icon" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><i data-icon="redo"></i></button>
+                        </div>
+                        <div class="document-ribbon__tabs" role="tablist" aria-label="Document commands">
+                          <button id="draft-tab-file" class="document-ribbon__file-tab" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-file" tabindex="-1" data-ribbon-tab="file">File</button>
+                          <button id="draft-tab-home" type="button" role="tab" aria-selected="true" aria-controls="document-ribbon-home" tabindex="0" data-ribbon-tab="home">Home</button>
+                          <button id="draft-tab-insert" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-insert" tabindex="-1" data-ribbon-tab="insert">Insert</button>
+                          <button id="draft-tab-layout" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-layout" tabindex="-1" data-ribbon-tab="layout">Layout</button>
+                          <button id="draft-tab-references" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-references" tabindex="-1" data-ribbon-tab="references">References</button>
+                          <button id="draft-tab-review" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-review" tabindex="-1" data-ribbon-tab="review">Review</button>
+                          <button id="draft-tab-view" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-view" tabindex="-1" data-ribbon-tab="view">View</button>
+                          <button id="draft-tab-special" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-special" tabindex="-1" data-ribbon-tab="special">Filing</button>
+                          <button id="draft-tab-table-design" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-table-design" tabindex="-1" data-ribbon-tab="table-design" data-ribbon-context="table" hidden>Table Design</button>
+                          <button id="draft-tab-table-layout" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-table-layout" tabindex="-1" data-ribbon-tab="table-layout" data-ribbon-context="table" hidden>Table Layout</button>
+                          <button id="draft-tab-picture-format" type="button" role="tab" aria-selected="false" aria-controls="document-ribbon-picture-format" tabindex="-1" data-ribbon-tab="picture-format" data-ribbon-context="picture" hidden>Picture Format</button>
+                        </div>
+                        <div class="document-ribbon__nav-end">
+                          <span class="document-ribbon__message" data-ribbon-message role="status" aria-live="polite" hidden></span>
+                          <span class="document-ribbon__view-note" data-ribbon-view-note hidden>Structure view: greyed tools work in Document view</span>
+                          <div class="draft-view-switch" role="tablist" aria-label="Editor view">
+                            <button id="submission-draft-view-document" class="draft-view-switch__button is-active" type="button" role="tab" aria-selected="true" data-draft-view="document" title="Document view: write and lay out the pages">
+                              <i data-icon="documentView"></i><span>Document</span>
+                            </button>
+                            <button id="submission-draft-view-block" class="draft-view-switch__button" type="button" role="tab" aria-selected="false" data-draft-view="block" title="Structure view: fill in fields and arrange blocks">
+                              <i data-icon="structureView"></i><span>Structure</span>
+                            </button>
+                          </div>
+                          <button type="button" id="draft-ribbon-toggle" class="rb rb--icon" aria-expanded="true" aria-controls="document-ribbon-panels" title="Collapse ribbon" aria-label="Collapse ribbon"><i data-icon="chevronUp"></i></button>
+                        </div>
+                      </div>
+                      <div id="document-ribbon-panels">
+                        <!-- File -->
+                        <div id="document-ribbon-file" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-file" data-ribbon-panel="file" data-views="document structure" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Draft">
+                            <div class="document-ribbon__body">
+                              <button id="submission-begin-draft" class="rb rb--large" type="button" title="Start from a template, a filing from RECAP or a blank page"><i data-icon="filePlus"></i><span class="rb__label">Begin draft</span></button>
+                              <button id="submission-draft-clear" class="rb rb--large" type="button" title="Remove everything from this draft"><i data-icon="eraser"></i><span class="rb__label">Clear draft</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Draft</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Packet">
+                            <div class="document-ribbon__body">
+                              <button id="submission-packet-edit" class="rb rb--large" type="button" title="Choose the participants, filings and evidence that go with this submission"><i data-icon="paperclip"></i><span class="rb__label">Submission packet</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Packet</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Help and settings">
+                            <div class="document-ribbon__body">
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="settings"><i data-icon="settings"></i><span class="rb__label">Editor settings</span></button></div>
+                                <div class="document-ribbon__row"><button id="submission-draft-info" class="rb" type="button" aria-haspopup="dialog" aria-controls="submission-draft-info-modal"><i data-icon="info"></i><span class="rb__label">Draft guidance &amp; rules</span></button></div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Help</span>
+                          </div>
+                        </div>
+
+                        <!-- Home -->
+                        <div id="document-ribbon-home" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-home" data-ribbon-panel="home">
+                          <div class="document-ribbon__group" role="group" aria-label="Clipboard" data-views="document structure">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="paste" title="Paste plain text (Ctrl+V pastes with formatting)"><i data-icon="paste"></i><span class="rb__label">Paste</span></button>
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="cut" title="Cut (Ctrl+X)"><i data-icon="cut"></i><span class="rb__label">Cut</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="copy" title="Copy (Ctrl+C)"><i data-icon="copy"></i><span class="rb__label">Copy</span></button></div>
+                                <div class="document-ribbon__row" data-views="document"><button class="rb" type="button" data-ribbon-action="format-painter" aria-pressed="false" title="Format painter: copy the formatting at the cursor, then select text to apply it (Esc cancels)"><i data-icon="formatPainter"></i><span class="rb__label">Format painter</span></button></div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Clipboard</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Font">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row" data-views="document structure">
+                                <select id="draft-font-family" aria-label="Font" title="Font">
+                                  <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+                                  <option value='"Century Schoolbook", "New Century Schoolbook", serif'>Century Schoolbook</option>
+                                  <option value='Garamond, "EB Garamond", serif'>Garamond</option>
+                                  <option value='"Book Antiqua", Palatino, serif'>Book Antiqua</option>
+                                  <option value="Georgia, serif">Georgia</option>
+                                  <option value="Arial, Helvetica, sans-serif">Arial</option>
+                                  <option value='"Courier New", Courier, monospace'>Courier New</option>
+                                  <option value='"Inter Variable", Inter, sans-serif'>Inter</option>
+                                </select>
+                                <select id="draft-font-size" aria-label="Font size in points" title="Font size"></select>
+                                <button id="draft-font-size-up" class="rb rb--icon" type="button" aria-label="Increase font size" title="Increase font size"><i data-icon="fontGrow"></i></button>
+                                <button id="draft-font-size-down" class="rb rb--icon" type="button" aria-label="Decrease font size" title="Decrease font size"><i data-icon="fontShrink"></i></button>
+                                <button class="rb rb--icon" type="button" popovertarget="ribbon-menu-case" data-views="document" aria-label="Change case" title="Change case: UPPERCASE, lowercase, Sentence case, Capitalise Each Word"><i data-icon="changeCase"></i></button>
+                                <button id="submission-draft-clear-formatting" class="rb rb--icon" type="button" aria-label="Clear formatting" title="Clear formatting: remove bold, italics, fonts and colours"><i data-icon="clearFormat"></i></button>
+                              </div>
+                              <div class="document-ribbon__row">
+                                <button id="draft-format-bold" class="rb rb--icon" type="button" aria-pressed="false" title="Bold (Ctrl+B)" aria-label="Bold" data-views="document structure"><i data-icon="bold"></i></button>
+                                <button id="draft-format-italic" class="rb rb--icon" type="button" aria-pressed="false" title="Italic (Ctrl+I)" aria-label="Italic" data-views="document structure"><i data-icon="italic"></i></button>
+                                <button id="draft-format-underline" class="rb rb--icon" type="button" aria-pressed="false" title="Underline (Ctrl+U)" aria-label="Underline" data-views="document structure"><i data-icon="underline"></i></button>
+                                <button id="draft-format-strike" class="rb rb--icon" type="button" aria-pressed="false" title="Strikethrough (Ctrl+Shift+S)" aria-label="Strikethrough"><i data-icon="strike"></i></button>
+                                <button id="draft-format-subscript" class="rb rb--icon" type="button" aria-pressed="false" title="Subscript (Ctrl+,)" aria-label="Subscript"><i data-icon="subscript"></i></button>
+                                <button id="draft-format-superscript" class="rb rb--icon" type="button" aria-pressed="false" title="Superscript (Ctrl+.)" aria-label="Superscript"><i data-icon="superscript"></i></button>
+                                <span class="document-ribbon__divider" aria-hidden="true"></span>
+                                <div class="rb-split" role="group" aria-label="Text highlight colour">
+                                  <button class="rb rb--icon rb-split__main" type="button" data-ribbon-action="highlight" title="Text highlight colour" aria-label="Highlight"><i data-icon="highlighter"></i><span class="rb-swatch" data-swatch="highlight"></span></button>
+                                  <button class="rb rb-split__arrow" type="button" popovertarget="ribbon-menu-highlight" aria-label="Choose a highlight colour" title="Highlight colours"><i data-icon="chevronDown" data-icon-size="12"></i></button>
+                                </div>
+                                <div class="rb-split" role="group" aria-label="Font colour">
+                                  <button class="rb rb--icon rb-split__main" type="button" data-ribbon-action="color" title="Font colour" aria-label="Font colour"><i data-icon="fontColor"></i><span class="rb-swatch" data-swatch="color"></span></button>
+                                  <button class="rb rb-split__arrow" type="button" popovertarget="ribbon-menu-color" aria-label="Choose a font colour" title="Font colours"><i data-icon="chevronDown" data-icon-size="12"></i></button>
+                                </div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Font</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Paragraph">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row">
+                                <button id="draft-format-unordered" class="rb rb--icon" type="button" aria-pressed="false" title="Bullets" aria-label="Bulleted list" data-views="document structure"><i data-icon="bulletList"></i></button>
+                                <button id="draft-format-ordered" class="rb rb--icon" type="button" aria-pressed="false" title="Numbering" aria-label="Numbered list" data-views="document structure"><i data-icon="numberedList"></i></button>
+                                <span class="document-ribbon__divider" aria-hidden="true"></span>
+                                <button id="draft-indent-decrease" class="rb rb--icon" type="button" title="Decrease indent (Ctrl+[)" aria-label="Decrease indent"><i data-icon="indentDecrease"></i></button>
+                                <button id="draft-indent-increase" class="rb rb--icon" type="button" title="Increase indent by half an inch (Ctrl+])" aria-label="Increase indent"><i data-icon="indentIncrease"></i></button>
+                                <span class="document-ribbon__divider" aria-hidden="true"></span>
+                                <button class="rb rb--icon" type="button" data-ribbon-action="marks" aria-pressed="false" title="Show paragraph marks (¶)" aria-label="Show paragraph marks"><i data-icon="pilcrow"></i></button>
+                              </div>
+                              <div class="document-ribbon__row">
+                                <button class="rb rb--icon" type="button" data-align="left" title="Align left (Ctrl+Shift+L)" aria-label="Align left" aria-pressed="false"><i data-icon="alignLeft"></i></button>
+                                <button class="rb rb--icon" type="button" data-align="center" title="Centre (Ctrl+Shift+E)" aria-label="Centre" aria-pressed="false"><i data-icon="alignCenter"></i></button>
+                                <button class="rb rb--icon" type="button" data-align="right" title="Align right (Ctrl+Shift+R)" aria-label="Align right" aria-pressed="false"><i data-icon="alignRight"></i></button>
+                                <button class="rb rb--icon" type="button" data-align="justify" title="Justify (Ctrl+Shift+J)" aria-label="Justify" aria-pressed="false"><i data-icon="alignJustify"></i></button>
+                                <span class="document-ribbon__divider" aria-hidden="true"></span>
+                                <label class="rb-field" title="Line spacing">
+                                  <i data-icon="lineSpacing"></i>
+                                  <select id="draft-line-spacing" aria-label="Line spacing">
+                                    <option value="1">1.0</option>
+                                    <option value="1.15">1.15</option>
+                                    <option value="1.5">1.5</option>
+                                    <option value="2">2.0</option>
+                                    <option value="2.5">2.5</option>
+                                    <option value="3">3.0</option>
+                                  </select>
+                                </label>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Paragraph</span>
+                          </div>
+                          <div class="document-ribbon__group document-ribbon__group--styles" role="group" aria-label="Styles">
+                            <div class="document-ribbon__gallery" role="group" aria-label="Paragraph styles">
+                              <button class="rb-tile" type="button" data-ribbon-style="p" aria-pressed="false" data-views="document structure"><span aria-hidden="true" class="document-ribbon__style-preview normal">AaBbCc</span><span>Normal</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="h1" aria-pressed="false" data-views="document structure"><span aria-hidden="true" class="document-ribbon__style-preview heading-one">AaBbCc</span><span>Heading 1</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="h2" aria-pressed="false" data-views="document structure"><span aria-hidden="true" class="document-ribbon__style-preview heading-two">AaBbCc</span><span>Heading 2</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="h3" aria-pressed="false" data-views="document structure"><span aria-hidden="true" class="document-ribbon__style-preview heading-three">AaBbCc</span><span>Heading 3</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="title" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__style-preview title">AaBbCc</span><span>Title</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="subtitle" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__style-preview subtitle">AaBbCc</span><span>Subtitle</span></button>
+                              <button class="rb-tile" type="button" data-ribbon-style="blockquote" aria-pressed="false" data-views="document structure"><span aria-hidden="true" class="document-ribbon__style-preview quote">AaBbCc</span><span>Quote</span></button>
+                            </div>
+                            <div class="document-ribbon__row" data-views="document structure">
+                              <label class="rb-field rb-field--wide" title="All styles">
+                                <i data-icon="styles"></i>
+                                <select id="draft-paragraph-style" aria-label="Paragraph style">
+                                  <option value="p">Normal</option>
+                                  <option value="h1">Heading 1</option>
+                                  <option value="h2">Heading 2</option>
+                                  <option value="h3">Heading 3</option>
+                                  <option value="h4">Heading 4</option>
+                                  <option value="blockquote">Block quote</option>
+                                </select>
+                              </label>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Styles</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Editing">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><button id="draft-find-open" class="rb" type="button" title="Find (Ctrl+F)"><i data-icon="search"></i><span class="rb__label">Find</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="replace" title="Replace (Ctrl+H)"><i data-icon="replace"></i><span class="rb__label">Replace</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="selectAll" title="Select all (Ctrl+A)"><i data-icon="selectAll"></i><span class="rb__label">Select all</span></button></div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Editing</span>
+                          </div>
+                        </div>
+
+                        <!-- Insert -->
+                        <div id="document-ribbon-insert" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-insert" data-ribbon-panel="insert" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Pages">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-insert-node="page-break" title="Start a new page here"><i data-icon="pageBreak"></i><span class="rb__label">Page break</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Pages</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Tables">
+                            <div class="document-ribbon__body">
+                              <div class="rb-split rb-split--large">
+                                <button class="rb rb--large" type="button" data-insert-node="table" title="Insert a 3 × 3 table with a header row"><i data-icon="table"></i><span class="rb__label">Table</span></button>
+                                <button class="rb rb-split__arrow" type="button" popovertarget="ribbon-menu-table" aria-label="Choose the table size" title="Choose the number of rows and columns"><i data-icon="chevronDown" data-icon-size="12"></i></button>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Tables</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Illustrations">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-insert-node="image" title="Insert a picture from this device"><i data-icon="image"></i><span class="rb__label">Picture</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Illustrations</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Links">
+                            <div class="document-ribbon__body">
+                              <button id="draft-format-link" class="rb rb--large" type="button" aria-pressed="false" title="Add or edit a link (Ctrl+K)"><i data-icon="link"></i><span class="rb__label">Link</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Links</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Header and footer" data-views="document structure">
+                            <div class="document-ribbon__stack document-ribbon__stack--fields">
+                              <div class="document-ribbon__row">
+                                <label class="rb-field rb-field--text" for="draft-layout-header"><i data-icon="header"></i><span class="rb-field__name">Header</span></label>
+                                <input id="draft-layout-header" type="text" placeholder="Running header text" data-layout-field="header" />
+                              </div>
+                              <div class="document-ribbon__row">
+                                <label class="rb-field rb-field--text" for="draft-layout-footer"><i data-icon="footer"></i><span class="rb-field__name">Footer</span></label>
+                                <input id="draft-layout-footer" type="text" placeholder="Running footer text" data-layout-field="footer" />
+                              </div>
+                              <div class="document-ribbon__row">
+                                <label class="rb-field rb-field--text" for="draft-layout-page-numbers"><i data-icon="pageNumber"></i><span class="rb-field__name">Page number</span></label>
+                                <select id="draft-layout-page-numbers" data-layout-field="pageNumbers">
+                                  <option value="off">None</option>
+                                  <option value="bottom-center">Bottom, centre</option>
+                                  <option value="bottom-right">Bottom, right</option>
+                                  <option value="top-right">Top, right</option>
+                                </select>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Header &amp; Footer</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Text">
+                            <div class="document-ribbon__body">
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-insert-node="quote" title="Indented quotation"><i data-icon="quote"></i><span class="rb__label">Block quote</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-insert-node="divider" title="Horizontal rule"><i data-icon="divider"></i><span class="rb__label">Divider</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="date" title="Insert today’s date"><i data-icon="calendar"></i><span class="rb__label">Date</span></button></div>
+                              </div>
+                              <button class="rb rb--large" type="button" popovertarget="ribbon-menu-symbol" title="Insert a symbol: § ¶ — “ ” and more"><i data-icon="symbol"></i><span class="rb__label">Symbol</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Text &amp; symbols</span>
+                          </div>
+                        </div>
+
+                        <!-- Layout -->
+                        <div id="document-ribbon-layout" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-layout" data-ribbon-panel="layout" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Page setup">
+                            <div class="document-ribbon__body">
+                              <div class="document-ribbon__stack document-ribbon__stack--fields" data-views="document structure">
+                                <div class="document-ribbon__row">
+                                  <label class="rb-field rb-field--text" for="draft-layout-margin"><i data-icon="margins"></i><span class="rb-field__name">Margins</span></label>
+                                  <select id="draft-layout-margin" data-layout-field="marginIn">
+                                    <option value="0.5">0.5 in</option>
+                                    <option value="0.75">0.75 in</option>
+                                    <option value="1">1 in</option>
+                                    <option value="1.25">1.25 in</option>
+                                    <option value="1.5">1.5 in</option>
+                                  </select>
+                                </div>
+                                <div class="document-ribbon__row">
+                                  <label class="rb-field rb-field--text" for="draft-layout-orientation"><i data-icon="orientation"></i><span class="rb-field__name">Orientation</span></label>
+                                  <select id="draft-layout-orientation" data-layout-field="orientation">
+                                    <option value="portrait">Portrait</option>
+                                    <option value="landscape">Landscape</option>
+                                  </select>
+                                </div>
+                                <div class="document-ribbon__row">
+                                  <label class="rb-field rb-field--text" for="draft-layout-size"><i data-icon="paperSize"></i><span class="rb-field__name">Size</span></label>
+                                  <select id="draft-layout-size" data-layout-field="size">
+                                    <option value="letter">Letter (8.5 × 11 in)</option>
+                                    <option value="legal">Legal (8.5 × 14 in)</option>
+                                    <option value="a4">A4</option>
+                                  </select>
+                                </div>
+                              </div>
+                              <button class="rb rb--large" type="button" data-insert-node="page-break" title="Start a new page here"><i data-icon="pageBreak"></i><span class="rb__label">Breaks</span></button>
+                              <div class="document-ribbon__stack" data-views="document structure">
+                                <div class="document-ribbon__row">
+                                  <label class="rb-check" title="Number the lines of every page, 1 to 28, as on pleading paper">
+                                    <input id="draft-layout-line-numbers" type="checkbox" data-layout-field="lineNumbers" />
+                                    <i data-icon="lineNumbers"></i><span>Line numbers</span>
+                                  </label>
+                                </div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Page Setup</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Paragraph">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="indent-less"><i data-icon="indentDecrease"></i><span class="rb__label">Decrease indent</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="indent-more"><i data-icon="indentIncrease"></i><span class="rb__label">Increase indent</span></button></div>
+                              <div class="document-ribbon__row">
+                                <label class="rb-field" title="Line spacing"><i data-icon="lineSpacing"></i><span class="rb-field__name">Spacing</span><select data-ribbon-value="spacing" aria-label="Line spacing"><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option><option value="2.5">2.5</option><option value="3">3.0</option></select></label>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Paragraph</span>
+                          </div>
+                        </div>
+
+                        <!-- References -->
+                        <div id="document-ribbon-references" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-references" data-ribbon-panel="references" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Footnotes">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-insert-node="footnote" title="Add a numbered note at the foot of the page"><i data-icon="footnote"></i><span class="rb__label">Insert footnote</span></button>
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="next-footnote" title="Go to the next footnote"><i data-icon="nextFootnote"></i><span class="rb__label">Next footnote</span></button></div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Footnotes</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Citations">
+                            <div class="document-ribbon__body">
+                              <button id="draft-citation-search" class="rb rb--large" type="button" title="Search CourtListener for a case or citation (`)"><i data-icon="findCitation"></i><span class="rb__label">Find citation</span></button>
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-insert-node="citation" title="Insert a citation at the cursor"><i data-icon="citation"></i><span class="rb__label">Insert citation</span></button></div>
+                                <div class="document-ribbon__row" data-views="document structure"><button id="submission-draft-citations-manual" class="rb" type="button" title="Turn the selected text into a citation"><i data-icon="markCitation"></i><span class="rb__label">Mark as citation</span></button></div>
+                                <div class="document-ribbon__row" data-views="document structure">
+                                  <button id="submission-draft-citations-toggle" class="rb is-active" type="button" aria-pressed="true" title="Underline text that reads as a citation">
+                                    <i data-icon="scanText"></i><span class="rb__label">Highlight citations</span><span id="submission-draft-citations-count" class="draft-badge">0</span>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Citations</span>
+                          </div>
+                        </div>
+
+                        <!-- Review -->
+                        <div id="document-ribbon-review" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-review" data-ribbon-panel="review" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Proofing">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" popovertarget="ribbon-menu-words" data-ribbon-action="word-count" title="Words, characters, paragraphs and pages"><i data-icon="wordCount"></i><span class="rb__label">Word count</span></button>
+                              <div class="document-ribbon__stack" data-views="document structure">
+                                <div class="document-ribbon__row">
+                                  <label class="rb-check" title="Underline misspelled words"><input type="checkbox" data-ribbon-value="spelling" checked /><i data-icon="spelling"></i><span>Check spelling</span></label>
+                                </div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Proofing</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Filing checks">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="filing-check" title="List legal-structure issues to fix before filing"><i data-icon="checkFiling"></i><span class="rb__label">Check filing</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Filing checks</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Compare" data-views="document structure">
+                            <div class="document-ribbon__stack document-ribbon__stack--fields">
+                              <div class="document-ribbon__row">
+                                <label class="rb-check" title="Show an earlier Review render beside the draft"><input id="submission-draft-compare-toggle" type="checkbox" /><i data-icon="compare"></i><span>Show previous review</span></label>
+                              </div>
+                              <div class="document-ribbon__row">
+                                <select id="submission-draft-compare-select" class="draft-compare__select" aria-label="Previous review to show"></select>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Compare</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Move to Review" data-views="document structure">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="move-review" title="Snapshot the draft for review, comments and tracked changes"><i data-icon="trackChanges"></i><span class="rb__label">Move to Review</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Review stage</span>
+                          </div>
+                        </div>
+
+                        <!-- View -->
+                        <div id="document-ribbon-view" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-view" data-ribbon-panel="view" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Views" data-views="document structure">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="view-document" aria-pressed="true" title="Write and lay out the pages"><i data-icon="documentView"></i><span class="rb__label">Document</span></button>
+                              <button class="rb rb--large" type="button" data-ribbon-action="view-structure" aria-pressed="false" title="Fill in fields and arrange blocks"><i data-icon="structureView"></i><span class="rb__label">Structure</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Views</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Show">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><label class="rb-check"><input type="checkbox" data-ribbon-value="ruler" /><i data-icon="ruler"></i><span>Ruler</span></label></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="marks" aria-pressed="false"><i data-icon="pilcrow"></i><span class="rb__label">Paragraph marks</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="navigation" title="Jump to a part of the document (\)"><i data-icon="navigation"></i><span class="rb__label">Go to…</span></button></div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Show</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Panels" data-views="document structure">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="sources" aria-pressed="false"><i data-icon="panelLeft"></i><span class="rb__label">Sources</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="structure" aria-pressed="false"><i data-icon="panelRight"></i><span class="rb__label">Outline</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="focus" aria-pressed="false"><i data-icon="focus"></i><span class="rb__label">Focus</span></button></div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Panels</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Zoom">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="fit" title="Fit the page to the window width"><i data-icon="fitWidth"></i><span class="rb__label">Page width</span></button>
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="actual"><i data-icon="actualSize"></i><span class="rb__label">100%</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="zoom-in"><i data-icon="zoomIn"></i><span class="rb__label">Zoom in</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-ribbon-action="zoom-out"><i data-icon="zoomOut"></i><span class="rb__label">Zoom out</span></button></div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Zoom</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Structure view" data-views="structure">
+                            <div class="document-ribbon__body">
+                              <button id="submission-draft-blocks-lock-toggle" class="rb rb--large" type="button" aria-pressed="false" title="Stop blocks being dragged by accident"><i data-icon="lock"></i><span class="rb__label">Lock blocks</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Structure</span>
+                          </div>
+                        </div>
+
+                        <!-- Filing: the legal parts, sections and case data -->
+                        <div id="document-ribbon-special" class="document-ribbon__panel" role="tabpanel" aria-labelledby="draft-tab-special" data-ribbon-panel="special" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Organise" data-views="document structure">
+                            <div class="document-ribbon__body">
+                              <button id="submission-draft-detect-sections" class="rb rb--large" type="button" title="Group each heading with the text it governs, nested by its numbering"><i data-icon="wand"></i><span class="rb__label">Detect sections</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Organise</span>
+                          </div>
+                        </div>
+
+                        <!-- Table Design (contextual) -->
+                        <div id="document-ribbon-table-design" class="document-ribbon__panel document-ribbon__panel--context" role="tabpanel" aria-labelledby="draft-tab-table-design" data-ribbon-panel="table-design" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Table style options">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="toggleHeaderRow" aria-pressed="false" title="Make the first row a header row"><i data-icon="headerRow"></i><span class="rb__label">Header row</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="toggleHeaderColumn" aria-pressed="false" title="Make the first column a header column"><i data-icon="firstColumn"></i><span class="rb__label">First column</span></button></div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Style Options</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Table styles">
+                            <div class="document-ribbon__gallery" role="group" aria-label="Table styles">
+                              <button class="rb-tile" type="button" data-table-style="plain" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__table-preview"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Plain grid</span></button>
+                              <button class="rb-tile" type="button" data-table-style="header" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__table-preview"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Header row</span></button>
+                              <button class="rb-tile" type="button" data-table-style="column" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__table-preview"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>First column</span></button>
+                              <button class="rb-tile" type="button" data-table-style="both" aria-pressed="false"><span aria-hidden="true" class="document-ribbon__table-preview"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Row &amp; column</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Table Styles</span>
+                          </div>
+                        </div>
+
+                        <!-- Table Layout (contextual) -->
+                        <div id="document-ribbon-table-layout" class="document-ribbon__panel document-ribbon__panel--context" role="tabpanel" aria-labelledby="draft-tab-table-layout" data-ribbon-panel="table-layout" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Rows and columns">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-table-command="addRowBefore" title="Insert a row above"><i data-icon="rowAbove"></i><span class="rb__label">Insert above</span></button>
+                              <button class="rb rb--large" type="button" data-table-command="addRowAfter" title="Insert a row below"><i data-icon="rowBelow"></i><span class="rb__label">Insert below</span></button>
+                              <div class="document-ribbon__stack">
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="addColumnBefore"><i data-icon="colLeft"></i><span class="rb__label">Insert left</span></button></div>
+                                <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="addColumnAfter"><i data-icon="colRight"></i><span class="rb__label">Insert right</span></button></div>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Rows &amp; Columns</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Delete">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="deleteRow"><i data-icon="deleteRow"></i><span class="rb__label">Delete row</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb" type="button" data-table-command="deleteColumn"><i data-icon="deleteCol"></i><span class="rb__label">Delete column</span></button></div>
+                              <div class="document-ribbon__row"><button class="rb rb--danger" type="button" data-table-command="deleteTable"><i data-icon="deleteTable"></i><span class="rb__label">Delete table</span></button></div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Delete</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Merge">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-table-command="mergeCells" title="Merge the selected cells (drag across cells to select them)"><i data-icon="mergeCells"></i><span class="rb__label">Merge cells</span></button>
+                              <button class="rb rb--large" type="button" data-table-command="splitCell" title="Split a merged cell"><i data-icon="splitCell"></i><span class="rb__label">Split cell</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Merge</span>
+                          </div>
+                        </div>
+
+                        <!-- Picture Format (contextual) -->
+                        <div id="document-ribbon-picture-format" class="document-ribbon__panel document-ribbon__panel--context" role="tabpanel" aria-labelledby="draft-tab-picture-format" data-ribbon-panel="picture-format" hidden>
+                          <div class="document-ribbon__group" role="group" aria-label="Position">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-picture-align="left" aria-pressed="false" title="Align the picture to the left"><i data-icon="pictureLeft"></i><span class="rb__label">Left</span></button>
+                              <button class="rb rb--large" type="button" data-picture-align="center" aria-pressed="false" title="Centre the picture"><i data-icon="pictureCenter"></i><span class="rb__label">Centre</span></button>
+                              <button class="rb rb--large" type="button" data-picture-align="right" aria-pressed="false" title="Align the picture to the right"><i data-icon="pictureRight"></i><span class="rb__label">Right</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Position</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Size">
+                            <div class="document-ribbon__stack">
+                              <div class="document-ribbon__row">
+                                <span class="rb-field__name"><i data-icon="resize"></i>Width of text</span>
+                              </div>
+                              <div class="document-ribbon__row rb-segmented" role="group" aria-label="Picture width">
+                                <button class="rb" type="button" data-picture-width="25" aria-pressed="false">25%</button>
+                                <button class="rb" type="button" data-picture-width="50" aria-pressed="false">50%</button>
+                                <button class="rb" type="button" data-picture-width="75" aria-pressed="false">75%</button>
+                                <button class="rb" type="button" data-picture-width="100" aria-pressed="false">100%</button>
+                              </div>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Size</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Accessibility">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large" type="button" data-ribbon-action="picture-alt" title="Describe the picture for screen readers"><i data-icon="altText"></i><span class="rb__label">Alt text</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Accessibility</span>
+                          </div>
+                          <div class="document-ribbon__group" role="group" aria-label="Picture">
+                            <div class="document-ribbon__body">
+                              <button class="rb rb--large rb--danger" type="button" data-ribbon-action="picture-delete" title="Delete the picture"><i data-icon="trash"></i><span class="rb__label">Delete</span></button>
+                            </div>
+                            <span class="document-ribbon__group-label" aria-hidden="true">Picture</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Ribbon menus (Popover API: drawn above the page, closed by Esc or a click away). -->
+                      <div id="ribbon-menu-highlight" tabindex="-1" class="ribbon-menu" popover aria-label="Highlight colours">
+                        <p class="ribbon-menu__title">Highlight</p>
+                        <div class="ribbon-menu__swatches" data-swatches="highlight"></div>
+                        <button class="ribbon-menu__item" type="button" data-swatch-value="none"><i data-icon="x"></i>No colour</button>
+                      </div>
+                      <div id="ribbon-menu-color" tabindex="-1" class="ribbon-menu" popover aria-label="Font colours">
+                        <p class="ribbon-menu__title">Font colour</p>
+                        <div class="ribbon-menu__swatches" data-swatches="color"></div>
+                        <button class="ribbon-menu__item" type="button" data-swatch-value="none"><i data-icon="fontColor"></i>Automatic</button>
+                      </div>
+                      <div id="ribbon-menu-table" tabindex="-1" class="ribbon-menu ribbon-menu--table" popover aria-label="Table size">
+                        <p class="ribbon-menu__title" data-table-grid-label>Insert table</p>
+                        <div class="ribbon-table-grid" data-table-grid role="grid" aria-label="Rows and columns"></div>
+                      </div>
+                      <div id="ribbon-menu-symbol" tabindex="-1" class="ribbon-menu ribbon-menu--symbols" popover aria-label="Symbols">
+                        <p class="ribbon-menu__title">Symbols</p>
+                        <div class="ribbon-menu__symbols" data-symbols></div>
+                      </div>
+                      <div id="ribbon-menu-case" tabindex="-1" class="ribbon-menu ribbon-menu--case" popover aria-label="Change case">
+                        <p class="ribbon-menu__title">Change case</p>
+                        <button class="ribbon-menu__item" type="button" data-case="sentence">Sentence case.</button>
+                        <button class="ribbon-menu__item" type="button" data-case="lower">lowercase</button>
+                        <button class="ribbon-menu__item" type="button" data-case="upper">UPPERCASE</button>
+                        <button class="ribbon-menu__item" type="button" data-case="title">Capitalise Each Word</button>
+                        <button class="ribbon-menu__item" type="button" data-case="toggle">tOGGLE cASE</button>
+                      </div>
+                      <div id="ribbon-menu-words" tabindex="-1" class="ribbon-menu ribbon-menu--words" popover aria-label="Word count">
+                        <p class="ribbon-menu__title">Word count</p>
+                        <dl class="ribbon-word-count" data-word-count></dl>
+                      </div>
+                    </div>
+                    <div id="draft-find-bar" class="draft-find hidden" role="search" aria-label="Find and replace">
+                      <input id="draft-find-input" type="search" placeholder="Find" aria-label="Find" />
+                      <input id="draft-replace-input" type="text" placeholder="Replace with" aria-label="Replace with" />
+                      <button id="draft-find-previous" class="draft-toolbar__button" type="button" title="Previous match (Shift+Enter)">↑</button>
+                      <button id="draft-find-next" class="draft-toolbar__button" type="button" title="Next match (Enter)">↓</button>
+                      <button id="draft-replace-one" class="draft-toolbar__button" type="button">Replace</button>
+                      <button id="draft-replace-all" class="draft-toolbar__button" type="button">Replace all</button>
+                      <label class="checkbox-field"><input id="draft-find-case" type="checkbox" /> Match case</label>
+                      <label class="checkbox-field"><input id="draft-find-word" type="checkbox" /> Whole words</label>
+                      <span id="draft-find-status" class="meta" role="status" aria-live="polite"></span>
+                      <button id="draft-find-close" class="draft-toolbar__button" type="button" aria-label="Close find and replace">Close</button>
+                    </div>
+                    <p id="draft-editor-hint" class="meta draft-editor__hint">
+                      In Document view, type <kbd>/</kbd> to insert anything, <kbd>`</kbd> to find a citation and <kbd>\</kbd> to jump
+                      to a part of the document. Switch these keys off in Editor settings (⚙︎) to type the characters instead.
+                    </p>
+                    <div class="draft-compare">
+                      <div class="draft-compare__editor">
+                        <div class="draft-editor__body">
+                          <div class="draft-editor__panel" data-draft-panel="block">
+                            <button class="draft-editor__root-label" type="button">Document Root:</button>
+                            <div
+                              id="submission-draft-editor"
+                              class="draft-editor__content"
+                              contenteditable="true"
+                              role="textbox"
+                              aria-multiline="true"
+                              data-placeholder="Paste or edit your draft submission..."
+                              data-block-id="draft-root"
+                              data-block-type="root"
+                              data-block-label="Document Root"
+                            ></div>
+                          </div>
+                          <div class="draft-editor__panel is-hidden" data-draft-panel="document">
+                            <div
+                              id="submission-document-editor"
+                              class="draft-document-editor"
+                              aria-label="Document editor"
+                            >
+                              <div class="document-ruler document-ruler--horizontal" hidden aria-hidden="true">
+                                <div class="document-ruler__measure"></div>
+                              </div>
+                              <div class="document-ruler document-ruler--vertical" hidden aria-hidden="true">
+                                <div class="document-ruler__measure"></div>
+                              </div>
+                            </div>
+                            <div class="document-status" role="group" aria-label="Document status">
+                              <span data-document-pages>Page 1 of 1</span>
+                              <span data-document-words tabindex="-1">0 words</span>
+                              <span class="document-status__message" data-document-message role="status" aria-live="polite" hidden></span>
+                              <span class="document-status__mode" data-document-mode>Editing</span>
+                              <div class="document-status__zoom" role="group" aria-label="Zoom controls">
+                                <button type="button" data-zoom-step="-10" aria-label="Zoom out">−</button>
+                                <input type="range" min="25" max="200" step="1" value="100" aria-label="Document zoom" />
+                                <button type="button" data-zoom-step="10" aria-label="Zoom in">+</button>
+                                <button type="button" data-ribbon-action="fit" title="Fit page width" aria-label="Fit page width"><span data-document-zoom>100%</span></button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <aside id="submission-draft-compare-panel" class="draft-compare__preview hidden">
+                        <div class="review-preview">
+                          <div class="review-preview__header">
+                            <strong>Previous Review render</strong>
+                            <span id="submission-draft-compare-timestamp" class="meta"></span>
+                          </div>
+                          <div id="submission-draft-compare-file" class="review-preview__body"></div>
+                        </div>
+                      </aside>
+                    </div>
+                  </div>
+                    <p id="submission-draft-error" class="draft-editor__error hidden" role="alert"></p>
+                    <p id="submission-draft-status" class="meta"></p>
+                    <div id="submission-document-lint" tabindex="-1" class="document-lint is-clear" role="status" aria-live="polite"></div>
+                    <div id="submission-review-validation" class="review-validation hidden">
+                      <div class="review-validation__header">
+                        <p class="eyebrow">Export checklist issues</p>
+                        <p class="meta">Resolve these items before moving the draft to Review.</p>
+                      </div>
+                      <ul id="submission-review-validation-list" class="review-validation__list"></ul>
+                    </div>
+              </div>
+            </div>
+            <aside id="submission-draft-config" class="draft-config hidden" aria-label="Block configuration">
+              <button id="submission-draft-config-float-toggle" class="draft-panel__close" type="button" aria-label="Close block configuration" title="Close"><i data-icon="x"></i></button>
+              <div class="panel">
+                <div class="draft-config__header">
+                  <p class="eyebrow">Block configuration</p>
+                  <h3 id="submission-draft-config-title">Select a block</h3>
+                  <p id="submission-draft-config-subtitle" class="meta">
+                    Adjust inherited or manual settings for the selected block.
+                  </p>
+                </div>
+                <div class="draft-config__body">
+                  <div class="draft-config__section">
+                    <div class="draft-config__section-header">
+                      <h4>Block name</h4>
+                      <span class="meta">Used to identify the block in the editor. Not rendered in output unless the block type renders a heading.</span>
+                    </div>
+                    <label class="draft-config__field">
+                      <span>Name</span>
+                      <input id="draft-config-nav-title" type="text" maxlength="120" placeholder="Untitled" />
+                    </label>
+                  </div>
+                  <div class="draft-config__section" data-config-section="position">
+                    <div class="draft-config__section-header">
+                      <h4>Position</h4>
+                      <span class="meta">Moves this block and everything in it. Shift and an arrow key do the same.</span>
+                    </div>
+                    <div class="draft-config__mode draft-config__move" role="group" aria-label="Move block">
+                      <button class="draft-config__mode-button" type="button" data-move-block="up"><i data-icon="arrowUp"></i> Move up</button>
+                      <button class="draft-config__mode-button" type="button" data-move-block="down"><i data-icon="arrowDown"></i> Move down</button>
+                      <button class="draft-config__mode-button" type="button" data-move-block="out">Out of section</button>
+                      <button class="draft-config__mode-button" type="button" data-move-block="in">Into section above</button>
+                    </div>
+                  </div>
+                  <div class="draft-config__section">
+                    <div class="draft-config__section-header">
+                      <h4>Mode</h4>
+                      <span class="meta">Auto inherits from parent blocks.</span>
+                    </div>
+                    <div class="draft-config__mode" role="group" aria-label="Block configuration mode">
+                      <button class="draft-config__mode-button is-active" type="button" data-config-mode="auto">
+                        Auto
+                      </button>
+                      <button class="draft-config__mode-button" type="button" data-config-mode="manual">
+                        Manual
+                      </button>
+                    </div>
+                  </div>
+                  <div class="draft-config__section" data-config-section="text">
+                    <div class="draft-config__section-header">
+                      <h4>Text styling</h4>
+                      <span class="meta">Inline formatting always overrides block defaults.</span>
+                    </div>
+                    <label class="draft-config__field">
+                      <span>Font family</span>
+                      <select id="draft-config-font-family">
+                        <option value="Inter, sans-serif">Inter</option>
+                        <option value="IBM Plex Sans, sans-serif">IBM Plex Sans</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="Times New Roman, serif">Times New Roman</option>
+                        <option value="Courier New, monospace">Courier New</option>
+                      </select>
+                    </label>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Text size</span>
+                        <select id="draft-config-font-size">
+                          <option value="0.875rem">14px</option>
+                          <option value="1rem">16px</option>
+                          <option value="1.125rem">18px</option>
+                          <option value="1.25rem">20px</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Line spacing</span>
+                        <select id="draft-config-line-height">
+                          <option value="1.2">1.2</option>
+                          <option value="1.4">1.4</option>
+                          <option value="1.6">1.6</option>
+                          <option value="1.8">1.8</option>
+                          <option value="2">2.0</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Weight</span>
+                        <select id="draft-config-font-weight">
+                          <option value="400">Regular</option>
+                          <option value="600">Semibold</option>
+                          <option value="700">Bold</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Style</span>
+                        <select id="draft-config-font-style">
+                          <option value="normal">Normal</option>
+                          <option value="italic">Italic</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="draft-config__section">
+                    <div class="draft-config__section-header">
+                      <h4>Rendering metadata</h4>
+                      <span class="meta">Guides export without changing layout.</span>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Indent level</span>
+                        <input id="draft-config-indent" type="number" min="0" max="6" step="1" />
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Semantic role</span>
+                        <select id="draft-config-role">
+                          <option value="body">Body</option>
+                          <option value="heading">Heading</option>
+                          <option value="quote">Quote</option>
+                          <option value="callout">Callout</option>
+                          <option value="footnote">Footnote</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label class="draft-config__field">
+                      <span>Render hint</span>
+                      <select id="draft-config-render-hint">
+                        <option value="none">None</option>
+                        <option value="tight">Tight spacing</option>
+                        <option value="loose">Loose spacing</option>
+                        <option value="page-break">Page break before</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="draft-config__section" data-config-section="margins">
+                    <div class="draft-config__section-header">
+                      <h4>Render margins</h4>
+                      <span id="draft-config-margins-note" class="meta">Applies in Review renders only.</span>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Side margins (cm)</span>
+                        <input id="draft-config-margin-sides" type="number" min="0" max="12.7" step="0.1" />
+                      </label>
+                    </div>
+                    <div class="draft-config__row" data-config-margins="root-only">
+                      <label class="draft-config__field">
+                        <span>Top margin (cm)</span>
+                        <input id="draft-config-margin-top" type="number" min="0" max="12.7" step="0.1" />
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Bottom margin (cm)</span>
+                        <input id="draft-config-margin-bottom" type="number" min="0" max="12.7" step="0.1" />
+                      </label>
+                    </div>
+                    <p id="draft-config-margins-section-note" class="meta hidden">
+                      Section blocks add side margins only (stacking with the document root).
+                    </p>
+                  </div>
+                  <div class="draft-config__section" data-config-section="document">
+                    <div class="draft-config__section-header">
+                      <h4>Document settings</h4>
+                      <span class="meta">Whole-document page setup. Available for the document root only.</span>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Page size</span>
+                        <select id="draft-config-page-size">
+                          <option value="letter">Letter (8.5 × 11 in)</option>
+                          <option value="legal">Legal (8.5 × 14 in)</option>
+                          <option value="a4">A4 (210 × 297 mm)</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Orientation</span>
+                        <select id="draft-config-page-orientation">
+                          <option value="portrait">Portrait</option>
+                          <option value="landscape">Landscape</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Page numbering</span>
+                        <select id="draft-config-page-numbering-enabled">
+                          <option value="true">On</option>
+                          <option value="false">Off</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Number position</span>
+                        <select id="draft-config-page-numbering-position">
+                          <option value="bottom-center">Bottom centre</option>
+                          <option value="bottom-right">Bottom right</option>
+                          <option value="top-right">Top right</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Line numbering</span>
+                        <select id="draft-config-line-numbering-enabled">
+                          <option value="false">Off</option>
+                          <option value="true">On (left margin)</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Page border rule</span>
+                        <select id="draft-config-page-border-enabled">
+                          <option value="false">Off</option>
+                          <option value="true">On</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label class="draft-config__field">
+                      <span>Header text</span>
+                      <input id="draft-config-header-text" type="text" maxlength="200" placeholder="None" />
+                    </label>
+                    <label class="draft-config__field">
+                      <span>Footer text</span>
+                      <input id="draft-config-footer-text" type="text" maxlength="200" placeholder="None" />
+                    </label>
+                  </div>
+                  <div class="draft-config__section is-hidden" data-config-section="line-break">
+                    <div class="draft-config__section-header">
+                      <h4>Line break options</h4>
+                      <span class="meta">Controls Review render line length, style, and spacing.</span>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Line width</span>
+                        <select id="draft-config-line-width-fraction">
+                          <option value="1/8">1/8</option>
+                          <option value="1/4">1/4</option>
+                          <option value="1/3">1/3</option>
+                          <option value="1/2">1/2</option>
+                          <option value="2/3">2/3</option>
+                          <option value="3/4">3/4</option>
+                          <option value="1">Full</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Alignment</span>
+                        <select id="draft-config-line-justify">
+                          <option value="center">Centre</option>
+                          <option value="left">Left</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="draft-config__row">
+                      <label class="draft-config__field">
+                        <span>Line type</span>
+                        <select id="draft-config-line-style">
+                          <option value="basic">Basic</option>
+                          <option value="dotted">Dotted</option>
+                          <option value="dashed">Dashed</option>
+                        </select>
+                      </label>
+                      <label class="draft-config__field">
+                        <span>Bold line</span>
+                        <select id="draft-config-line-bold">
+                          <option value="false">No</option>
+                          <option value="true">Yes</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label class="draft-config__field">
+                      <span>Line break height</span>
+                      <select id="draft-config-line-count">
+                        <option value="1">1 line</option>
+                        <option value="3">3 lines</option>
+                        <option value="5">5 lines</option>
+                        <option value="7">7 lines</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="draft-config__section">
+                    <button id="draft-config-delete-block" class="button button--danger" type="button">Delete selected block</button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+            <aside id="submission-draft-tree-sidebar" class="draft-config draft-tree-sidebar hidden" aria-label="Outline">
+              <button id="submission-draft-tree-sidebar-float-toggle" class="draft-panel__close" type="button" aria-label="Close the outline" title="Close"><i data-icon="x"></i></button>
+              <div class="panel">
+                <div class="draft-config__header">
+                  <p class="eyebrow">Document structure</p>
+                  <h3>Outline</h3>
+                  <p class="meta">Every part of the document. Choose one to go to it.</p>
+                </div>
+                <div class="draft-config__body">
+                  <ul
+                    id="submission-draft-tree-sidebar-list"
+                    class="draft-tree draft-tree--directory"
+                    role="tree"
+                    aria-label="Draft structure sidebar"
+                  ></ul>
+                </div>
+              </div>
+            </aside>
+          </div>
+          <div
+            id="submission-draft-info-modal"
+            class="timeline-modal hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submission-draft-info-title"
+          >
+            <div id="submission-draft-info-overlay" class="timeline-modal__overlay"></div>
+            <div class="timeline-modal__content">
+              <div class="timeline-modal__header">
+                <div>
+                  <p class="eyebrow">Drafting help</p>
+                  <h2 id="submission-draft-info-title">Document structure &amp; validation rules</h2>
+                  <p class="meta">Review the demo and grammar references whenever you need a refresher.</p>
+                </div>
+                <button id="submission-draft-info-close" class="button button--secondary" type="button">
+                  Close
+                </button>
+              </div>
+              <div class="timeline-modal__body">
+                <div class="draft-guidance">
+                  <ul>
+                    <li>Drafts use one structured document with Block, Document, and Tree projections.</li>
+                    <li>Sections and subsections are defined only by heading levels and may nest arbitrarily.</li>
+                    <li>All writing lives in text blocks with rich formatting and inline exhibit/participant references.</li>
+                    <li>Placeholders are explicit missing-content markers detected during validation.</li>
+                    <li>Exhibits are filing-scoped objects referenced inline by label and linked evidence.</li>
+                    <li>
+                      Subdocuments (declarations, orders, notices, appendices) have their own sections, settings, and
+                      type-specific checks.
+                    </li>
+                    <li>
+                      Formatting settings exist at the document, section, and subdocument level, including margins and
+                      headers/footers.
+                    </li>
+                    <li>
+                      Submission-scoped validation checks placeholders, exhibit references, duplicates, and required
+                      subdocument elements without blocking drafting.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div
+          id="submission-draft-settings-modal"
+          class="timeline-modal hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-draft-settings-title"
+        >
+          <div id="submission-draft-settings-overlay" class="timeline-modal__overlay"></div>
+          <div class="timeline-modal__content">
+            <div class="timeline-modal__header">
+              <div>
+                <p class="eyebrow">Editor settings</p>
+                <h2 id="submission-draft-settings-title">Editor settings</h2>
+                <p class="meta">Keyboard shortcuts and citation tools for Document view. Saved in this browser.</p>
+              </div>
+              <button id="submission-draft-settings-close" class="button button--secondary" type="button">
+                Close
+              </button>
+            </div>
+            <div class="timeline-modal__body">
+              <div class="draft-settings">
+                <section class="draft-settings__section" aria-labelledby="editor-settings-shortcuts">
+                  <h3 id="editor-settings-shortcuts" class="draft-settings__heading">Shortcut keys</h3>
+                  <p class="meta">
+                    When a key is on, typing it opens its menu and nothing is typed. Turn it off to type the character
+                    itself. Pressing the key twice also types it once. Ctrl+/, Ctrl+\ and Ctrl+Shift+K open the menus
+                    whatever these switches say.
+                  </p>
+                  <label class="checkbox-field">
+                    <input id="editor-trigger-insert" type="checkbox" data-trigger-setting="insert" />
+                    <span><kbd>/</kbd> opens the insert menu <span class="meta">(at the start of a line or after a space)</span></span>
+                  </label>
+                  <label class="checkbox-field">
+                    <input id="editor-trigger-citation" type="checkbox" data-trigger-setting="citation" />
+                    <span><kbd>`</kbd> opens citation search</span>
+                  </label>
+                  <label class="checkbox-field">
+                    <input id="editor-trigger-navigate" type="checkbox" data-trigger-setting="navigate" />
+                    <span><kbd>\</kbd> opens quick navigation</span>
+                  </label>
+                </section>
+                <section class="draft-settings__section" aria-labelledby="editor-settings-citations">
+                  <h3 id="editor-settings-citations" class="draft-settings__heading">Citations</h3>
+                  <label class="checkbox-field"><input type="checkbox" id="save-verified-citations" /> Save verified citations I use in this browser</label>
+                  <label class="checkbox-field">
+                    <input id="citation-auto-detect-toggle" type="checkbox" />
+                    <span>Find citations in the text as I type <span class="meta">(underlined; click one to convert, verify or ignore it)</span></span>
+                  </label>
+                  <label class="checkbox-field">
+                    <input id="citation-improve-toggle" type="checkbox" />
+                    <span>
+                      Learn reporters from citations I verify
+                      <span class="meta">
+                        When a verified citation uses a reporter the detector does not know, it is remembered in this
+                        browser and recognised from then on. Nothing is sent anywhere.
+                      </span>
+                    </span>
+                  </label>
+                  <p class="meta">
+                    Case search and verification use CourtListener. Add a CourtListener token in Settings for higher
+                    limits.
+                  </p>
+                  <div class="draft-settings__actions">
+                    <button id="citation-reset-ignored" class="button button--secondary" type="button">
+                      Show ignored citations again
+                    </button>
+                    <button id="citation-clear-all" class="button button--secondary" type="button">
+                      Turn all citations back into text
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="submission-review-confirm-modal"
+          class="timeline-modal hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-review-confirm-title"
+        >
+          <div id="submission-review-confirm-overlay" class="timeline-modal__overlay"></div>
+          <div class="timeline-modal__content">
+            <div class="timeline-modal__header">
+              <div>
+                <p class="eyebrow">Move to Review</p>
+                <h2 id="submission-review-confirm-title">Export a Review render?</h2>
+                <p class="meta">
+                  Review is based on a rendered snapshot. Finish edits before continuing.
+                </p>
+              </div>
+              <button id="submission-review-confirm-cancel" class="button button--secondary" type="button">
+                Cancel
+              </button>
+            </div>
+            <div class="timeline-modal__body">
+              <p class="meta">
+                Confirm to flush pending edits, lock a snapshot of the draft, and run the export checklist. You can
+                return to Draft later if you need to revise.
+              </p>
+              <div class="form-actions">
+                <button id="submission-review-confirm-proceed" type="button">Confirm export</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="submission-redraft-confirm-modal"
+          class="timeline-modal hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-redraft-confirm-title"
+        >
+          <div id="submission-redraft-confirm-overlay" class="timeline-modal__overlay"></div>
+          <div class="timeline-modal__content">
+            <div class="timeline-modal__header">
+              <div>
+                <p class="eyebrow">Return to Draft</p>
+                <h2 id="submission-redraft-confirm-title">Redraft this submission?</h2>
+                <p class="meta">The current Review render will be preserved as a historical snapshot.</p>
+              </div>
+              <button id="submission-redraft-confirm-cancel" class="button button--secondary" type="button">
+                Cancel
+              </button>
+            </div>
+            <div class="timeline-modal__body">
+              <p class="meta">Confirm to resume Draft editing for this submission.</p>
+              <div id="submission-redraft-changes" class="redraft-changes hidden">
+                <p id="submission-redraft-changes-summary"></p>
+                <label class="checkbox-field">
+                  <input id="submission-redraft-include-pending" type="checkbox" checked />
+                  <span id="submission-redraft-include-pending-label">Also apply the changes not yet accepted</span>
+                </label>
+              </div>
+              <div class="form-actions">
+                <button id="submission-redraft-confirm-proceed" type="button">Return to Draft</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="submission-delete-confirm-modal"
+          class="timeline-modal hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-delete-confirm-title"
+        >
+          <div id="submission-delete-confirm-overlay" class="timeline-modal__overlay"></div>
+          <div class="timeline-modal__content">
+            <div class="timeline-modal__header">
+              <div>
+                <p class="eyebrow">Delete Submission</p>
+                <h2 id="submission-delete-confirm-title">Are you sure?</h2>
+                <p class="meta">This submission and its draft data will be deleted.</p>
+              </div>
+              <button id="submission-delete-confirm-cancel" class="button button--secondary" type="button">
+                Cancel
+              </button>
+            </div>
+            <div class="timeline-modal__body">
+              <p class="meta">
+                This will permanently delete this submission and any associated deadlines or draft content. This action
+                cannot be undone.
+              </p>
+              <div class="form-actions">
+                <button id="submission-delete-confirm-proceed" type="button">Delete Submission</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <section id="submission-review" class="view hidden">
+          <header class="draft-bar review-bar">
+            <button id="submission-review-back" class="draft-bar__back" type="button" title="Back to Documents">
+              <i data-icon="arrowLeft"></i><span data-editor-back-label>Documents</span>
+            </button>
+            <div class="draft-bar__identity">
+              <div class="draft-bar__title-row">
+                <span id="submission-review-status" class="submission-status__badge submission-status__badge--review">Review</span>
+                <h2 id="submission-review-title">Review render</h2>
+                <span id="submission-review-badge" class="review-badge hidden">Previous draft — exported</span>
+              </div>
+              <p class="draft-bar__meta">
+                <span id="submission-review-meta"></span>
+                <span>Render created <span id="submission-review-created">—</span></span>
+              </p>
+            </div>
+            <div class="draft-bar__actions review-bar__actions">
+              <button id="submission-review-redraft" class="button button--secondary" type="button" title="Go back to Draft; accepted changes are applied to the draft">
+                <i data-icon="redraft"></i><span>Redraft</span>
+              </button>
+              <button id="submission-export-action" class="button button--secondary hidden" type="button" title="Print or save as PDF, or download XML">
+                <i data-icon="printer"></i><span>Export</span>
+              </button>
+              <button id="submission-primary-action" class="button hidden" type="button" title="Record that this document is final and ready to file in a submission">
+                <i data-icon="send"></i><span>Mark as ready</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="review-workspace">
+            <div class="review-toolbar" role="toolbar" aria-label="Review tools">
+              <div class="review-toolbar__group" role="group" aria-label="Comments">
+                <button id="review-comment-toggle" class="rv" type="button" aria-pressed="false" title="Select text, then add a comment to it">
+                  <i data-icon="comment"></i><span>New comment</span>
+                </button>
+              </div>
+              <div class="review-toolbar__group" role="group" aria-label="Redaction">
+                <button id="review-redact-toggle" class="rv" type="button" aria-pressed="false" title="Redaction mode: mark text to take out of the filed document, and choose when it is taken out">
+                  <i data-icon="redact"></i><span>Redact</span>
+                </button>
+                <button id="review-redactions-toggle" class="rv" type="button" aria-pressed="false" title="Show the words under the grey redaction boxes. They are taken out of every export, submission package and filed copy." hidden>
+                  <i data-icon="eye"></i><span>Show redacted text</span>
+                </button>
+              </div>
+              <div class="review-toolbar__group" role="group" aria-label="Tracking">
+                <button id="review-track-toggle" class="rv rv--track" type="button" aria-pressed="false" title="Edit the text with every change marked: additions in green, removals struck through in red">
+                  <i data-icon="trackChanges"></i><span>Track changes</span>
+                </button>
+                <label class="rv-field" title="How changes are shown">
+                  <i data-icon="eye"></i>
+                  <select id="review-markup" aria-label="Show changes as">
+                    <option value="all">All markup</option>
+                    <option value="final">No markup (final)</option>
+                    <option value="original">Original</option>
+                  </select>
+                </label>
+              </div>
+              <div class="review-toolbar__group" role="group" aria-label="Changes">
+                <button id="review-change-prev" class="rv rv--icon" type="button" title="Previous change" aria-label="Previous change"><i data-icon="chevronUp"></i></button>
+                <button id="review-change-next" class="rv rv--icon" type="button" title="Next change" aria-label="Next change"><i data-icon="chevronDown"></i></button>
+                <button id="review-change-accept" class="rv" type="button" title="Accept the selected change and go to the next"><i data-icon="accept"></i><span>Accept</span></button>
+                <button id="review-change-reject" class="rv" type="button" title="Reject the selected change and go to the next"><i data-icon="reject"></i><span>Reject</span></button>
+                <button id="review-change-accept-all" class="rv rv--icon" type="button" title="Accept all changes" aria-label="Accept all changes"><i data-icon="acceptAll"></i></button>
+                <button id="review-change-reject-all" class="rv rv--icon" type="button" title="Reject all changes" aria-label="Reject all changes"><i data-icon="rejectAll"></i></button>
+              </div>
+              <div class="review-toolbar__group review-toolbar__group--end" role="group" aria-label="Zoom">
+                <div id="submission-review-doc-tabs" class="segmented-control review-doc-tabs" role="tablist" aria-label="Documents"></div>
+                <button class="rv rv--icon" type="button" data-review-zoom="-10" title="Zoom out" aria-label="Zoom out"><i data-icon="zoomOut"></i></button>
+                <button class="rv rv--zoom" type="button" data-review-zoom="fit" title="Fit the page to the window width"><span data-review-zoom-value>100%</span></button>
+                <button class="rv rv--icon" type="button" data-review-zoom="10" title="Zoom in" aria-label="Zoom in"><i data-icon="zoomIn"></i></button>
+              </div>
+            </div>
+            <div id="review-redaction-bar" class="redaction-bar hidden" role="region" aria-label="Redaction">
+              <strong class="redaction-bar__title"><i data-icon="redact"></i>Redaction</strong>
+              <button id="review-redaction-mark" class="rv" type="button" title="Redact the selected text, or unmark it"><i data-icon="redact"></i><span>Redact selection</span></button>
+              <span id="review-redaction-count" class="meta" role="status" aria-live="polite"></span>
+              <label for="review-redaction-mode">Replacement
+                <select id="review-redaction-mode">
+                  <option value="layout">Layout-preserving</option>
+                  <option value="enhanced">Enhanced privacy</option>
+                </select>
+              </label>
+              <fieldset class="redaction-bar__timing">
+                <legend>Take redacted text out</legend>
+                <label><input type="radio" name="review-redaction-timing" value="export" /> When the document is exported or filed</label>
+                <label><input type="radio" name="review-redaction-timing" value="leave" /> When I leave redaction</label>
+              </fieldset>
+              <button id="review-redaction-done" class="rv redaction-bar__done" type="button">Done</button>
+              <span id="review-redaction-note" class="meta redaction-bar__note"></span>
+            </div>
+            <p id="review-comment-mode-hint" class="review-hint" role="status" aria-live="polite">Select text to comment on it. Turn on Track changes to edit.</p>
+            <div class="review-workspace__body">
+              <div class="review-canvas" id="submission-review-canvas">
+                <div id="submission-review-viewer" class="review-viewer__document"></div>
+              </div>
+              <aside class="review-sidebar" aria-label="Comments and changes">
+                <div class="review-sidebar__tabs" role="tablist" aria-label="Review panel">
+                  <button id="review-sidebar-tab-comments" type="button" role="tab" aria-selected="true" aria-controls="review-sidebar-comments" data-review-sidebar="comments">
+                    <i data-icon="comments"></i>Comments <span class="review-count" id="review-comment-count">0</span>
+                  </button>
+                  <button id="review-sidebar-tab-changes" type="button" role="tab" aria-selected="false" aria-controls="review-sidebar-changes" data-review-sidebar="changes" tabindex="-1">
+                    <i data-icon="trackChanges"></i>Changes <span class="review-count" id="review-change-count">0</span>
+                  </button>
+                </div>
+                <div id="review-sidebar-comments" class="review-sidebar__panel" role="tabpanel" aria-labelledby="review-sidebar-tab-comments">
+                  <ul id="submission-review-annotation-list" class="review-annotation__list"></ul>
+                </div>
+                <div id="review-sidebar-changes" class="review-sidebar__panel" role="tabpanel" aria-labelledby="review-sidebar-tab-changes" hidden>
+                  <p class="review-sidebar__note">Accepted changes are applied to the draft when you redraft. Rejected changes are removed.</p>
+                  <ul id="submission-review-change-list" class="review-change__list"></ul>
+                </div>
+                <dl class="review-sidebar__details">
+                  <dt>Snapshot</dt>
+                  <dd id="submission-review-snapshot"></dd>
+                  <dt>Checklist</dt>
+                  <dd id="submission-review-validation-summary"></dd>
+                </dl>
+              </aside>
+            </div>
+          </div>
+          <!-- Comment popover for adding comments to selections -->
+          <div id="review-comment-popover" class="review-comment-popover hidden">
+            <textarea id="review-comment-input" rows="3" placeholder="Add your comment..."></textarea>
+            <div class="review-comment-popover__actions">
+              <button id="review-comment-save" class="button button--small" type="button">Add Comment</button>
+              <button id="review-comment-cancel" class="button button--small button--secondary" type="button">Cancel</button>
+            </div>
+          </div>
+          <!-- Comment edit modal -->
+          <div id="review-comment-edit-modal" class="modal hidden">
+            <div class="modal__overlay"></div>
+            <div class="modal__content">
+              <h2>Edit Comment</h2>
+              <textarea id="review-comment-edit-input" rows="4"></textarea>
+              <div class="modal__actions">
+                <button id="review-comment-edit-save" class="button" type="button">Save</button>
+                <button id="review-comment-edit-cancel" class="button button--secondary" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="submission-packet" class="view hidden">
+          <div class="draft-layout" id="submission-packet-layout">
+            <aside class="draft-sidebar" id="submission-packet-sidebar">
+              <div class="panel">
+                <div class="draft-sidebar__intro">
+                  <h2>Submission packet sources</h2>
+                  <p class="meta">
+                    Search campaign participants, their filings, and assets. Drag cards into your packet to save a
+                    shortlist for this submission.
+                  </p>
+                </div>
+                <div class="search-bar">
+                  <input
+                    id="submission-packet-search-input"
+                    type="search"
+                    placeholder="Search participants, filings, and assets"
+                  />
+                  <button id="submission-packet-search-clear" type="button">Clear</button>
+                </div>
+                <div class="search-filters submission-filters">
+                  <label class="field">
+                    Content
+                    <select id="submission-packet-filter-type">
+                      <option value="all">All</option>
+                      <option value="participant">Participants</option>
+                      <option value="filing">Filings</option>
+                      <option value="asset">Participant assets</option>
+                      <option value="unassigned">Unassigned assets</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="draft-sidebar__results">
+                  <div class="draft-sidebar__results-header">
+                    <h3>Results</h3>
+                    <span id="submission-packet-sidebar-count" class="pill">0</span>
+                  </div>
+                  <div id="submission-packet-sidebar-results" class="empty">
+                    Select a campaign to load participants.
+                  </div>
+                </div>
+              </div>
+            </aside>
+            <div class="panel draft-main">
+              <div class="submissions__header">
+                <div>
+                  <h2>Submission packet</h2>
+                  <p class="meta">Build a focused packet to limit what appears in the draft sidebar.</p>
+                </div>
+                <div class="submission-draft__actions">
+                  <button id="submission-packet-back" class="button button--secondary" type="button">
+                    Back to draft
+                  </button>
+                  <button id="submission-packet-save" class="button" type="button">Save packet</button>
+                </div>
+              </div>
+              <div class="packet-editor">
+                <p class="meta">
+                  Drag items from the sidebar into this list. Leave it empty to keep all campaign data available by
+                  default.
+                </p>
+                <div id="submission-packet-list" class="packet-list" aria-label="Submission packet list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      <!-- Submissions: court filings assembled from Documents (screens/submissions.js). -->
+      <section id="submissions" class="view" data-title="Submissions" hidden></section>
+      <section id="filing-workspace" class="view" data-title="Submission" hidden></section>
+
+      <section id="schedule" class="view" data-title="Schedule" aria-labelledby="schedule-title" hidden>
+        <div class="page">
+          <header class="page-header">
+            <div class="page-header__text">
+              <h1 class="page-title" id="schedule-title">Schedule</h1>
+              <p class="page-subtitle" id="schedule-summary"></p>
+            </div>
+            <div class="page-actions">
+              <div class="segmented-control" role="group" aria-label="Schedule view">
+                <button class="segmented-control__button" type="button" data-schedule-view="agenda" aria-pressed="true">Agenda</button>
+                <button class="segmented-control__button" type="button" data-schedule-view="timeline" aria-pressed="false">Timeline</button>
+                <button class="segmented-control__button" type="button" data-schedule-view="calendar" aria-pressed="false">Calendar</button>
+              </div>
+              <button id="schedule-add-toggle" class="button" type="button">Add deadline</button>
+            </div>
+          </header>
+
+          <div id="schedule-agenda-view" class="schedule__view"></div>
+
+          <div id="schedule-timeline-view" class="schedule__view" hidden>
+            <div class="timeline-toolbar">
+              <button id="timeline-v2-today" class="button button--secondary button--small" type="button">Today</button>
+              <span class="meta" id="timeline-v2-range" aria-live="polite"></span>
+            </div>
+            <div id="timeline-v2-empty" class="callout callout--info timeline-callout hidden">
+              <span>No deadlines yet. Add one to see it on the timeline next to the campaign’s start.</span>
+              <button class="button button--small" type="button" data-action="add-deadline">Add deadline</button>
+            </div>
+            <div class="timeline-v2">
+                <!-- Main Timeline Container -->
+                <div class="timeline-v2__container panel">
+                  <!-- Jump to Start Button -->
+                  <button id="timeline-v2-jump-start" class="timeline-v2__jump-btn timeline-v2__jump-btn--start" type="button" title="Jump to start" aria-label="Jump to timeline start">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M6 2L2 6l4 4M10 2L6 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <!-- Scrollable Viewport -->
+                  <div id="timeline-v2-viewport" class="timeline-v2__viewport">
+                    <!-- Content area with full height for virtualization -->
+                    <div id="timeline-v2-content" class="timeline-v2__content">
+                      <!-- Rail with progress overlay -->
+                      <div class="timeline-v2__rail">
+                        <div id="timeline-v2-progress" class="timeline-v2__progress"></div>
+                      </div>
+
+                      <!-- Nodes container (virtualized) -->
+                      <div id="timeline-v2-nodes" class="timeline-v2__nodes"></div>
+                    </div>
+
+                  </div>
+
+                  <!-- Jump to End Button -->
+                  <button id="timeline-v2-jump-end" class="timeline-v2__jump-btn timeline-v2__jump-btn--end" type="button" title="Jump to end" aria-label="Jump to timeline end">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 2l4 4-4 4M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <!-- Scrollbar track for visual reference -->
+                  <div class="timeline-v2__scrollbar-track">
+                    <div id="timeline-v2-scrollbar-thumb" class="timeline-v2__scrollbar-thumb"></div>
+                  </div>
+                </div>
+
+                <!-- Label Card (positioned absolutely, hidden by default) -->
+                <div id="timeline-v2-label-card" class="timeline-v2__label-card hidden" role="tooltip">
+                  <button id="timeline-v2-label-close" class="timeline-v2__label-close" type="button" aria-label="Close">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M9 3L3 9M3 3l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <div class="timeline-v2__label-content">
+                    <h4 id="timeline-v2-label-title"></h4>
+                    <p id="timeline-v2-label-date" class="meta"></p>
+                    <div id="timeline-v2-label-meta" class="timeline-v2__label-meta"></div>
+                  </div>
+                </div>
+            </div>
+          </div>
+
+          <div id="schedule-calendar-view" class="schedule__view" hidden></div>
+        </div>
+      </section>
+
+      <section id="data" class="view" data-title="Data" hidden></section>
+      <section id="browser" class="view" data-title="Search" hidden></section>
+    </main>
+    <input id="template-import-input" type="file" accept="application/json,.json" hidden />
+    <input id="template-document-import-input" type="file" accept=".pdf,.docx,.html,.htm,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/html,text/plain,text/markdown" hidden />
+
+
+    <dialog id="begin-draft-dialog" class="begin-draft-dialog" aria-labelledby="begin-draft-title">
+      <form method="dialog" class="begin-draft-dialog__panel">
+        <div class="begin-draft-dialog__header">
+          <div><p class="eyebrow">Submission editor</p><h2 id="begin-draft-title">Begin Draft</h2></div>
+          <button class="icon-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <div class="begin-draft-options">
+          <section class="begin-draft-option begin-draft-option--precedent">
+            <h3>Start from Precedent</h3>
+            <p class="meta">Search actual filed documents in CourtListener RECAP. Press Enter or Search to run it.</p>
+            <div class="recap-combobox">
+              <input id="begin-draft-recap-query" type="search" placeholder="Case name, court, docket, or filing" aria-controls="begin-draft-recap-results" autocomplete="off" />
+              <button id="begin-draft-recap" class="button button--small" type="button">Search</button>
+              <button id="begin-draft-recap-refresh" type="button" class="recap-refresh-button" aria-label="Refresh search with current filters" title="Refresh search with current filters">⟳</button>
+            </div>
+            <details class="recap-advanced">
+              <summary>Advanced search</summary>
+              <div class="recap-advanced__controls">
+                <label class="switch-toggle">
+                  <input id="begin-draft-recap-strict" type="checkbox" role="switch" />
+                  <span class="switch-toggle__track" aria-hidden="true"><span class="switch-toggle__thumb"></span></span>
+                  <span class="switch-toggle__label" data-on="Filing text only" data-off="Broad match"></span>
+                </label>
+                <label class="switch-toggle">
+                  <input id="begin-draft-recap-available" type="checkbox" role="switch" checked />
+                  <span class="switch-toggle__track" aria-hidden="true"><span class="switch-toggle__thumb"></span></span>
+                  <span>Downloadable only</span>
+                </label>
+                <label class="recap-advanced__field">
+                  <span>Nature of suit</span>
+                  <select id="begin-draft-recap-nature">
+                    <option value="">All case types</option>
+                    <option value="442">Civil Rights — Employment</option>
+                    <option value="443">Civil Rights — Public Accommodations</option>
+                    <option value="445">Civil Rights — ADA (Employment)</option>
+                    <option value="446">Civil Rights — ADA (Other)</option>
+                    <option value="710">Labor — Fair Labor Standards Act</option>
+                    <option value="720">Labor — Management Relations</option>
+                    <option value="791">Labor — ERISA</option>
+                    <option value="370">Fraud / Truth in Lending</option>
+                    <option value="365">Product Liability</option>
+                    <option value="480">Consumer Credit</option>
+                    <option value="850">Securities / Commodities</option>
+                    <option value="470">RICO</option>
+                    <option value="890">Other Statutory Actions</option>
+                  </select>
+                </label>
+                <label class="recap-advanced__field">
+                  <span>Document type</span>
+                  <select id="begin-draft-recap-doctype">
+                    <option value="">Any filing type</option>
+                    <option value="Complaint">Complaint</option>
+                    <option value="Motion">Motion</option>
+                    <option value="Order">Order</option>
+                    <option value="Notice">Notice</option>
+                    <option value="Answer">Answer</option>
+                    <option value="Brief">Brief</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+            <div id="begin-draft-recap-results-bar" class="recap-results-bar hidden">
+              <span id="begin-draft-recap-count" class="meta" aria-live="polite"></span>
+              <button id="begin-draft-recap-toggle" class="button button--small button--secondary" type="button" aria-expanded="true" aria-controls="begin-draft-recap-results">Hide results</button>
+            </div>
+            <div id="begin-draft-recap-results" class="recap-results hidden" aria-label="RECAP filings"></div>
+          </section>
+          <div class="begin-draft-options__side">
+            <section class="begin-draft-option">
+              <h3>Use Local Template</h3>
+              <p class="meta">Start from a reusable ClassAct ProseMirror document.</p>
+              <select id="begin-draft-template" aria-label="Local template"></select>
+              <button id="begin-draft-use-template" class="button button--small" type="button">Use template</button>
+              <button id="begin-draft-add-template" class="button button--small button--secondary" type="button">Add New Template</button>
+              <input id="begin-draft-template-file" class="hidden" type="file" accept="application/json,.json" />
+            </section>
+            <section class="begin-draft-option">
+              <h3>Blank Document</h3>
+              <p class="meta">Create an empty canonical ProseMirror document.</p>
+              <button id="begin-draft-blank" class="button button--small" type="button">Create blank document</button>
+            </section>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

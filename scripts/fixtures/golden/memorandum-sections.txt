@@ -1,0 +1,87 @@
+courtHeading p1 spacing=1.15 before=0
+  heading align=center p1 :: "UNITED STATES DISTRICT COURT"  {courtName="UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "DISTRICT OF OREGON"  {courtDivision="DISTRICT OF OREGON"}
+captionBlock p1 spacing=1.15 before=14 caseNumber="Case No. 3:26-cv-00777-SB" documentTitle="MEMORANDUM IN SUPPORT OF MOTION FOR SUMMARY JUDGMENT"
+  splitLine line=caption-row p1
+    splitLineSegment :: "LUMEN ORCHARDS LLC,"  {partyName#1="LUMEN ORCHARDS LLC"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Case No. 3:26-cv-00777-SB"  {caseNumber="3:26-cv-00777-SB"}
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Plaintiff,"  {partyRole="Plaintiff"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "MEMORANDUM IN SUPPORT OF"  {documentTitle#2="MEMORANDUM IN SUPPORT OF"}
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "MOTION FOR SUMMARY JUDGMENT"  {documentTitle#2="MOTION FOR SUMMARY JUDGMENT"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "v."
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "CASCADE COLD STORAGE, INC.,"  {partyName#3="CASCADE COLD STORAGE, INC."}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Defendant."  {partyRole="Defendant"}
+    structuralElement role=caption-brace
+  structuralElement role=caption-rule
+classActSection p1 titleSource="heading" sectionKind="memorandum" depth=1
+  heading align=center p1 before=9 :: "MEMORANDUM OF POINTS AND AUTHORITIES"
+  classActSection p1 titleSource="heading" sectionKind="preliminary-statement" depth=2
+    heading p1 before=0 :: "I. INTRODUCTION"
+    paragraph p1 first=36 before=0 :: "Defendant stored Plaintiff's harvest at the wrong temperature for eleven days and the fruit spoiled. The contract allocates that risk to Defendant, and no fact is in dispute. Defendant's own temperature logs, produced in discovery, show the breach, and its corporate witness admitted that no one checked the cold room during the holiday week. The only question left is one of law, and the contract answers it."
+  classActSection p1 titleSource="heading" sectionKind="statement-of-facts" depth=2
+    heading p1 before=0 :: "II. STATEMENT OF FACTS"
+    paragraph p1 first=36 before=0 :: "The parties signed a storage agreement on June 1, 2026. Section 4 required storage at or below 34 degrees Fahrenheit for the full term of the agreement."
+  classActSection p1 titleSource="heading" sectionKind="argument" depth=2
+    heading p1 before=0 :: "III. ARGUMENT"
+    classActSection p1 titleSource="heading" depth=3
+      heading p1 indent=36 before=0 :: "A. Plaintiff Is Entitled to Judgment on the Contract Claim"
+      classActSection p1 titleSource="heading" depth=4
+        heading p1 indent=72 before=0 :: "1. The Agreement Is Unambiguous"
+        paragraph p1 first=36 before=0 :: "Section 4 states a single temperature limit and no exception, so its meaning is a question of law the Court can decide now. Defendant reads an implied allowance for equipment failure into the clause, but the agreement assigns maintenance of the cold room to Defendant alone and lists no excused events."
+      classActSection p2 titleSource="heading" depth=4
+        heading p2 indent=72 before=0 :: "2. Defendant Breached the Agreement"
+        paragraph p2 first=36 before=0 :: "Defendant's own logs record storage above 40 degrees for eleven consecutive days."
+    classActSection p2 titleSource="heading" depth=3
+      heading p2 indent=36 before=0 :: "B. Defendant's Affirmative Defenses Fail"
+      paragraph p2 first=36 before=0 :: "The limitation clause does not apply to spoilage caused by Defendant's own breach."
+  classActSection p2 titleSource="heading" sectionKind="conclusion" depth=2
+    heading p2 before=0 :: "IV. CONCLUSION"
+    paragraph p2 first=36 before=0 :: "The Court should grant summary judgment for Plaintiff on its contract claim."
+closingBlock p2 before=14
+  splitLine line=date-line p2
+    splitLineSegment :: "Dated: March 2, 2027"  {signingDate="March 2, 2027"}
+    splitLineSegment :: "Respectfully submitted,"
+signatureBlock p2 spacing=1.15 before=9 signerName="Elena V. Marsh, OSB No. 104455"
+  paragraph p2 indent=252 :: "/s/ Elena V. Marsh"  {electronicSignature="/s/ Elena V. Marsh"}
+  paragraph p2 indent=252 :: "Elena V. Marsh, OSB No. 104455"  {signerName="Elena V. Marsh, OSB No. 104455"}
+  paragraph p2 indent=252 :: "Attorney for Plaintiff"  {representedParty#4="Plaintiff"}
+--- sourceLayout
+{
+  "pageCount": 2,
+  "lineSpacing": 2,
+  "footerText": null,
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 1,
+      "text": "1"
+    },
+    {
+      "page": 2,
+      "text": "2"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

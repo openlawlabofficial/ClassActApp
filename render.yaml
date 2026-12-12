@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: classact-subapp
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      # `sync: false` only reserves this slot in the Render dashboard; the
+      # actual token value must still be entered there by hand (Environment
+      # tab) or unauthenticated searches will be throttled to 100/day.
+      - key: COURTLISTENER_API_TOKEN
+        sync: false

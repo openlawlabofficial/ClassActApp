@@ -1,0 +1,533 @@
+/*
+ * App shell: top app bar, campaign tabs (bottom bar on phones), content area.
+ *
+ * The bar is solid navigation ink (--nav-*) in both themes. It has three
+ * regions: identity (mark, wordmark, campaign selector), campaign
+ * destinations, and global utilities, separated by spacing and hairline
+ * dividers rather than containers.
+ *
+ * Navigation icons are active-state only. Each tab keeps a fixed icon slot,
+ * so labels never shift when the selection changes; the current tab fills
+ * the slot with a copper icon, sits on the active fill, and carries the
+ * copper underline.
+ *
+ * The campaign menu is a popover inside the bar, so the bar never redefines
+ * the shared semantic tokens; it uses its own --nav-* tokens instead.
+ */
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-app-bar);
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-edge);
+  color: var(--nav-fg);
+}
+
+.app-bar__inner {
+  /* The bar's own width decides how compact it is (see the end of this
+     file): its content is capped at --content-max, so the window's width
+     alone cannot tell whether everything fits. */
+  container: app-bar / inline-size;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: var(--content-max);
+  height: var(--app-bar-height);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-end);
+}
+
+.app-bar :focus-visible {
+  outline-color: var(--nav-accent);
+}
+
+/* Identity -------------------------------------------------------------- */
+
+.app-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  margin-inline-start: -2px;
+  color: var(--nav-fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+}
+
+.app-bar__brand:hover {
+  color: var(--nav-fg);
+}
+
+.app-bar__brand-accent {
+  color: var(--nav-accent);
+}
+
+.brand-mark {
+  flex: none;
+  border-radius: var(--radius-md);
+  /* A hairline keeps the mark's ink tile distinct on the ink bar. */
+  box-shadow: 0 0 0 1px var(--nav-control-border);
+}
+
+.app-bar__context {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.app-bar__divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--nav-divider);
+}
+
+/* Campaign selector: a workspace switcher, not another link. */
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 280px;
+  min-height: 30px;
+  padding: 0 6px 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--nav-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-snug);
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.switcher:hover {
+  background: var(--nav-hover);
+}
+
+.switcher[aria-expanded="true"] {
+  border-color: var(--nav-control-border);
+  background: var(--nav-active);
+}
+
+.switcher__monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, var(--nav-accent) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--nav-accent) 16%, var(--nav-bg));
+  color: var(--nav-accent);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+
+.switcher__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.switcher .icon {
+  flex: none;
+  color: var(--nav-fg-muted);
+}
+
+.switcher:hover .icon,
+.switcher[aria-expanded="true"] .icon {
+  color: var(--nav-fg);
+}
+
+/* Destinations ---------------------------------------------------------- */
+
+.app-tabs {
+  display: flex;
+  flex: 0 1 auto;
+  align-self: stretch;
+  gap: 2px;
+  min-width: 0;
+  /* Last resort when the window is narrower than the compact bar: the tabs
+     scroll sideways inside their own region, so they never run under the
+     utilities beside them. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.app-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.app-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-1);
+  color: var(--nav-fg-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+/* The pill holds the icon slot and the label; it is the hover and active
+   surface. The underline spans the tab's clickable width on the bar's edge. */
+.app-tab__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.app-tab .icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--nav-accent);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.app-tab::after {
+  content: "";
+  position: absolute;
+  right: var(--space-1);
+  bottom: 0;
+  left: var(--space-1);
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--nav-accent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+
+.app-tab:hover {
+  color: var(--nav-fg);
+}
+
+.app-tab:hover .app-tab__inner {
+  background: var(--nav-hover);
+}
+
+.app-tab:focus-visible {
+  outline: none;
+}
+
+.app-tab:focus-visible .app-tab__inner {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 0;
+}
+
+.app-tab[aria-current="page"] {
+  color: var(--nav-fg);
+}
+
+.app-tab[aria-current="page"] .app-tab__inner {
+  background: var(--nav-active);
+}
+
+.app-tab[aria-current="page"] .icon {
+  opacity: 1;
+}
+
+.app-tab[aria-current="page"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Utilities ------------------------------------------------------------- */
+
+.app-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+}
+
+.app-bar__brand,
+.app-bar__context {
+  flex: none;
+}
+
+.app-bar__import {
+  margin-inline-end: var(--space-2);
+}
+
+.app-bar__divider--utilities {
+  margin-inline-end: var(--space-1);
+}
+
+/* Buttons on the ink bar: outlined and ghost variants in nav colours. */
+.app-bar .button--secondary {
+  --button-bg: transparent;
+  --button-bg-hover: var(--nav-hover);
+  --button-bg-active: var(--nav-active);
+  --button-fg: var(--nav-fg);
+  --button-border: var(--nav-control-border);
+  --button-shadow: none;
+}
+
+.app-bar .button--secondary:hover {
+  border-color: var(--nav-control-border-hover);
+}
+
+.app-bar .button--ghost {
+  --button-bg-hover: var(--nav-hover);
+  --button-bg-active: var(--nav-active);
+  --button-fg: var(--nav-fg-muted);
+}
+
+.app-bar .button--ghost:hover {
+  color: var(--nav-fg);
+}
+
+.app-bar__actions [aria-current="page"],
+.app-bar__actions .button[aria-current="page"] {
+  border-color: transparent;
+  background: var(--nav-active);
+  color: var(--nav-fg);
+}
+
+.app-bar__actions .button[aria-current="page"] .icon {
+  color: var(--nav-accent);
+}
+
+/* Workspace ------------------------------------------------------------- */
+
+.app-main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding-block: var(--space-8) var(--space-12);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-end);
+  outline: none;
+}
+
+.view {
+  display: block;
+}
+
+/* Responsive: secondary items collapse first, then tabs move to the bottom.
+   Each step frees room before the next region needs it, measured on the
+   bar's content width, so the identity, the six campaign destinations and
+   the utilities never overlap (checked from 721px to 1920px windows).
+   Should a step still fall short, the tabs scroll inside their own region
+   rather than run under the utilities. */
+@media (max-width: 1200px) {
+  .app-bar__inner {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 920px) {
+  .app-bar__inner {
+    gap: var(--space-2);
+  }
+}
+
+@container app-bar (max-width: 1239px) {
+  .app-bar__import-label {
+    display: none;
+  }
+
+  .app-bar__import {
+    width: var(--control-height-sm);
+    padding: 0;
+  }
+
+  .switcher {
+    max-width: 230px;
+  }
+}
+
+@container app-bar (max-width: 1149px) {
+  .app-bar__brand-text {
+    display: none;
+  }
+
+  .app-bar__context {
+    margin-inline-start: 0;
+  }
+}
+
+@container app-bar (max-width: 1074px) {
+  .switcher {
+    max-width: 150px;
+  }
+}
+
+/* The campaign's name stays in the page title and in the switcher's label
+   for assistive technology; the bar keeps its monogram. */
+@container app-bar (max-width: 974px) {
+  .switcher {
+    max-width: none;
+  }
+
+  .switcher__label {
+    display: none;
+  }
+
+  .app-tab__inner {
+    padding-inline: 6px 8px;
+  }
+}
+
+@container app-bar (max-width: 854px) {
+  .app-bar__divider {
+    display: none;
+  }
+
+  .app-bar__import {
+    margin-inline-end: 0;
+  }
+
+  .app-tab {
+    padding: 0 1px;
+  }
+
+  .app-tab__inner {
+    gap: 4px;
+    padding-inline: 4px 6px;
+  }
+}
+
+/* Narrow desktop windows (beside another window, say): every tab shows its
+   icon and only the current one its label, so all six destinations stay in
+   reach. The others' labels stay available to assistive technology and as
+   tooltips. Phones use the bottom tab bar instead (below). */
+@media (min-width: 721px) {
+  @container app-bar (max-width: 779px) {
+    .app-tab .icon {
+      color: var(--nav-fg-muted);
+      opacity: 1;
+    }
+
+    .app-tab:hover .icon {
+      color: var(--nav-fg);
+    }
+
+    .app-tab[aria-current="page"] .icon {
+      color: var(--nav-accent);
+    }
+
+    .app-tab:not([aria-current="page"]) .app-tab__inner {
+      gap: 0;
+      padding-inline: 7px;
+    }
+
+    .app-tab:not([aria-current="page"]) .app-tab__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .app-bar__divider {
+    display: none;
+  }
+
+  .app-bar__brand-text {
+    display: none;
+  }
+
+  .app-bar__context {
+    margin-inline-start: 0;
+  }
+
+  .switcher {
+    max-width: none;
+  }
+
+  .app-main {
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  /* Phone tab bar: the same ink, the same active-only icons. The icon slot
+     sits above the label at a fixed height, so labels stay on one line. */
+  .app-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-app-bar);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    border-top: 1px solid var(--nav-edge);
+    background: var(--nav-bg);
+  }
+
+  .app-tab {
+    justify-content: center;
+    padding: 0;
+    font-size: var(--text-2xs);
+  }
+
+  /* Six destinations share the bar; a long label is cut, never overlapped. */
+  .app-tab__inner {
+    flex-direction: column;
+    gap: 3px;
+    max-width: 100%;
+    padding: 0 1px;
+    background: none !important;
+  }
+
+  .app-tab__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-tab .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-tab::after {
+    top: -1px;
+    bottom: auto;
+    right: 28%;
+    left: 28%;
+    border-radius: 0 0 2px 2px;
+  }
+
+  body:has(.app-tabs) .app-main {
+    padding-bottom: calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 721px) {
+  .toast-container {
+    bottom: max(var(--space-6), env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 720px) {
+  body:not(:has(.app-tabs)) .toast-container {
+    bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  }
+}

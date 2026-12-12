@@ -1,0 +1,472 @@
+# Builds the ClassAct desktop app for Windows, macOS (Intel and Apple
+# Silicon) and Linux, tests the packaged app on each, and publishes a
+# GitHub Release when a version tag (v1.2.3) is pushed. See docs/desktop.md
+# and docs/install/.
+#
+# What people download: one file for each kind of computer
+# (scripts/desktop/release-files.mjs):
+#   ClassAct-<v>-Windows-Setup.exe            Windows, x64 and ARM64 in one installer
+#   ClassAct-<v>-macOS-Apple-Silicon.dmg      ClassAct-<v>-macOS-Intel.dmg
+#   classact_<v>_amd64.deb / _arm64.deb       ClassAct-<v>-Linux-x86_64.AppImage / -arm64.AppImage
+# Internal, for automatic updates only: latest*.yml, the macOS .zip files and
+# the .blockmap files.
+#
+#   manual run
+#       unit tests; every platform built, checked against that list and
+#       tested; each installer kept as its own run artifact (a plain file,
+#       not a zip), the update files as "internal-update-files-*"; a summary
+#       with checksums and signing status, and the release notes as they
+#       would be published
+#   tag v*.*.*
+#       the same, then a GitHub Release: the notes (download table, signing
+#       status, install checklists), the installers, the update files,
+#       SHA256SUMS.txt and, for a public repository, build provenance
+#       attestations
+#
+# Optional secrets (unsigned builds without them; see docs/desktop.md):
+#   MAC_CERTIFICATE, MAC_CERTIFICATE_PASSWORD            Developer ID Application (.p12, base64)
+#   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID  notarization
+#   WINDOWS_CERTIFICATE, WINDOWS_CERTIFICATE_PASSWORD    Authenticode (.pfx, base64)
+name: Desktop app
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  NODE_VERSION: '22'
+  RELEASE_REPOSITORY: openlawlabofficial/ClassActApp
+  CLASSACT_RELEASE_REPOSITORY: openlawlabofficial/ClassActApp
+  # Electron and electron-builder keep their downloads in their default,
+  # per-user cache folders. Never point ELECTRON_BUILDER_CACHE inside the
+  # project: its package.json says "type": "module", so Node would load the
+  # CommonJS helper scripts electron-builder downloads as ES modules.
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - id: read
+        name: Read the version (and check it matches the tag)
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$version" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match package.json version $version. Use 'npm version <x.y.z>' to bump both."
+            exit 1
+          fi
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm test
+      - name: Collaboration runtime on a private network
+        run: npm run test:collab-native
+
+  linux:
+    name: Linux (x64, arm64)
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Package (AppImage and .deb, each architecture)
+        run: npx electron-builder --config electron-builder.config.cjs --linux --x64 --arm64 --publish never
+      - name: Check the packages against the release contract
+        run: node scripts/desktop/check-release.mjs --platform linux --dir release --version "$VERSION"
+      - name: Verify notices in both AppImages
+        run: |
+          if ! command -v unsquashfs >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y squashfs-tools
+          fi
+          # SquashFS starts after the pinned appimage-12.0.1 runtime for each architecture.
+          for spec in x86_64:188392 arm64:197808; do
+            arch=${spec%:*}
+            out="$RUNNER_TEMP/appimage-$arch"
+            unsquashfs -no-progress -offset "${spec#*:}" -dest "$out" "release/ClassAct-$VERSION-Linux-$arch.AppImage" \
+              resources/classact-license.txt resources/third-party-notices.txt LICENSE.electron.txt LICENSES.chromium.html
+            cmp public/classact-license.txt "$out/resources/classact-license.txt"
+            cmp public/third-party-notices.txt "$out/resources/third-party-notices.txt"
+            test -s "$out/LICENSE.electron.txt"
+            test -s "$out/LICENSES.chromium.html"
+          done
+      - name: Let Chromium use its sandbox on Ubuntu 24.04
+        # Ubuntu 24.04 limits unprivileged user namespaces with AppArmor; the
+        # .deb installs a profile for the app, the unpacked test copies have none.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Smoke test (unpacked)
+        run: xvfb-run -a release/linux-unpacked/classact --data-dir "$RUNNER_TEMP/smoke-dir" --smoke-test="$RUNNER_TEMP/smoke-dir.json"
+      - name: Smoke test (AppImage)
+        env: { APPIMAGE_EXTRACT_AND_RUN: '1' }
+        run: xvfb-run -a "release/ClassAct-$VERSION-Linux-x86_64.AppImage" --data-dir "$RUNNER_TEMP/smoke-appimage" --smoke-test="$RUNNER_TEMP/smoke-appimage.json"
+      - name: Smoke test (installed .deb, launched from its menu entry)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y desktop-file-utils "./release/classact_${VERSION//-/\~}_amd64.deb"
+          desktop-file-validate /usr/share/applications/classact.desktop
+          grep -q '^Exec=/opt/ClassAct/classact' /usr/share/applications/classact.desktop
+          test -f /usr/share/icons/hicolor/48x48/apps/classact.png
+          xvfb-run -a /opt/ClassAct/classact --data-dir "$RUNNER_TEMP/smoke-deb" --smoke-test="$RUNNER_TEMP/smoke-deb.json"
+      - name: End-to-end test of the packaged app
+        run: xvfb-run -a node scripts/desktop/packaged-e2e.mjs --app release/linux-unpacked/classact --screenshots "$RUNNER_TEMP/screenshots"
+      - name: End-to-end test with no network at all
+        run: sudo env "PATH=$PATH" xvfb-run -a scripts/desktop/offline.sh node scripts/desktop/packaged-e2e.mjs --app release/linux-unpacked/classact
+      - name: Smoke reports
+        if: always()
+        run: cat "$RUNNER_TEMP"/smoke-*.json 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: linux-test-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+      # Each download is its own artifact, as the plain file (not a zip).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/classact_*_amd64.deb', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/classact_*_arm64.deb', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/ClassAct-*-Linux-x86_64.AppImage', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/ClassAct-*-Linux-arm64.AppImage', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: internal-update-files-linux
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            release/latest-linux.yml
+            release/latest-linux-arm64.yml
+
+  mac:
+    name: macOS (Apple Silicon, Intel)
+    needs: version
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Package (signed and notarized when the secrets are set, except on pull requests; ad hoc otherwise)
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$CSC_LINK" ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # An ad-hoc signature, which Apple Silicon needs to run the app at
+            # all. No certificate is involved, so it is also safe on pull
+            # requests, where electron-builder otherwise skips all signing.
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+            export CSC_IDENTITY_AUTO_DISCOVERY=false CSC_FOR_PULL_REQUEST=true
+          fi
+          npx electron-builder --config electron-builder.config.cjs --mac --x64 --arm64 --publish never
+      - name: Check the packages against the release contract
+        run: node scripts/desktop/check-release.mjs --platform mac --dir release --version "$VERSION"
+      - name: Verify notices in both updater ZIPs and the Intel disk image
+        run: |
+          for arch in x64 arm64; do
+            for name in classact-license.txt third-party-notices.txt; do
+              unzip -p "release/ClassAct-$VERSION-mac-$arch.zip" "ClassAct.app/Contents/Resources/$name" | cmp "public/$name" -
+            done
+          done
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/intel" "release/ClassAct-$VERSION-macOS-Intel.dmg"
+          for name in classact-license.txt third-party-notices.txt LICENSE.electron.txt LICENSES.chromium.html; do
+            cmp "release/mac/ClassAct.app/Contents/Resources/$name" "$RUNNER_TEMP/intel/ClassAct.app/Contents/Resources/$name"
+          done
+          hdiutil detach "$RUNNER_TEMP/intel"
+      - name: Open the Apple Silicon disk image; record how the app is signed
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "release/ClassAct-$VERSION-macOS-Apple-Silicon.dmg"
+          for name in classact-license.txt third-party-notices.txt LICENSE.electron.txt LICENSES.chromium.html; do
+            cmp "release/mac-arm64/ClassAct.app/Contents/Resources/$name" "$RUNNER_TEMP/dmg/ClassAct.app/Contents/Resources/$name"
+          done
+          ls -la "$RUNNER_TEMP/dmg"
+          test -L "$RUNNER_TEMP/dmg/Applications" && test -d "$RUNNER_TEMP/dmg/ClassAct.app"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/dmg/ClassAct.app"
+          node scripts/desktop/signing-status.mjs "$RUNNER_TEMP/dmg/ClassAct.app" > release/signing-mac.json
+          cat release/signing-mac.json
+      - name: Smoke test (Apple Silicon, from the disk image)
+        run: '"$RUNNER_TEMP/dmg/ClassAct.app/Contents/MacOS/ClassAct" --data-dir "$RUNNER_TEMP/smoke" --smoke-test="$RUNNER_TEMP/smoke.json"'
+      - name: End-to-end test of the packaged app (Apple Silicon, from the disk image)
+        run: node scripts/desktop/packaged-e2e.mjs --app "$RUNNER_TEMP/dmg/ClassAct.app/Contents/MacOS/ClassAct" --screenshots "$RUNNER_TEMP/screenshots"
+      - name: Close the disk image
+        if: always()
+        run: hdiutil detach "$RUNNER_TEMP/dmg" || true
+      - name: Picture of the disk image window
+        # Best effort: Finder must open the window on the runner's screen.
+        continue-on-error: true
+        timeout-minutes: 3
+        run: scripts/desktop/dmg-screenshot.sh "release/ClassAct-$VERSION-macOS-Apple-Silicon.dmg" "$RUNNER_TEMP/screenshots/disk-image-window.png"
+      - name: Smoke report
+        if: always()
+        run: cat "$RUNNER_TEMP/smoke.json" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mac-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/ClassAct-*-macOS-Apple-Silicon.dmg', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/ClassAct-*-macOS-Intel.dmg', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: internal-update-files-mac
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            release/latest-mac.yml
+            release/ClassAct-*-mac-arm64.zip
+            release/ClassAct-*-mac-arm64.zip.blockmap
+            release/ClassAct-*-mac-x64.zip
+            release/ClassAct-*-mac-x64.zip.blockmap
+            release/signing-mac.json
+
+  mac-intel:
+    name: macOS Intel smoke test
+    needs: [version, mac]
+    runs-on: macos-15-intel
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ClassAct-${{ needs.version.outputs.version }}-macOS-Intel.dmg
+          path: release
+      - name: Smoke test (Intel, from the disk image)
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "release/ClassAct-$VERSION-macOS-Intel.dmg"
+          "$RUNNER_TEMP/dmg/ClassAct.app/Contents/MacOS/ClassAct" --data-dir "$RUNNER_TEMP/smoke" --smoke-test="$RUNNER_TEMP/smoke.json"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+      - name: Smoke report
+        if: always()
+        run: cat "$RUNNER_TEMP/smoke.json" 2>/dev/null || true
+
+  windows:
+    name: Windows (x64 and arm64 in one installer)
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Package (signed when the secrets are set)
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          # One installer holding both architectures (electron-builder.config.cjs);
+          # automatic updates use the same file.
+          npx electron-builder --config electron-builder.config.cjs --win --publish never
+          ls -la release
+      - name: Check the installer against the release contract (both architectures inside)
+        shell: bash
+        run: node scripts/desktop/check-release.mjs --platform windows --dir release --version "$VERSION"
+      - name: Record how the installer is signed
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature "release\ClassAct-$env:VERSION-Windows-Setup.exe"
+          $signer = if ($sig.SignerCertificate) { $sig.SignerCertificate.GetNameInfo('SimpleName', $false) } else { $null }
+          [ordered]@{ platform = 'windows'; signed = ($sig.Status -eq 'Valid'); status = "$($sig.Status)"; signer = $signer } |
+            ConvertTo-Json | Set-Content -Encoding utf8 release\signing-windows.json
+          Get-Content release\signing-windows.json
+      - name: Smoke test (installed with the setup program; the right architecture; uninstalling keeps user data)
+        shell: pwsh
+        run: |
+          $setup = "release\ClassAct-$env:VERSION-Windows-Setup.exe"
+          Start-Process -FilePath $setup -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter ClassAct.exe | Select-Object -First 1
+          if (-not $exe) { throw "ClassAct.exe was not installed by $setup" }
+          Write-Host "Installed at $($exe.FullName)"
+          # The installer chose the version for this computer (x64 here).
+          $bytes = [System.IO.File]::ReadAllBytes($exe.FullName)
+          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3c) + 4)
+          if ($machine -ne 0x8664) { throw ('Installed ClassAct.exe is not x64 (machine 0x{0:x})' -f $machine) }
+          $shortcuts = @(
+            "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\ClassAct.lnk"
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ClassAct.lnk')
+          )
+          $shell = New-Object -ComObject Shell.Application
+          $links = New-Object -ComObject WScript.Shell
+          foreach ($shortcut in $shortcuts) {
+            if (-not (Test-Path -LiteralPath $shortcut)) { throw "Missing shortcut $shortcut" }
+            $folder = $shell.NameSpace((Split-Path $shortcut))
+            $item = $folder.ParseName((Split-Path $shortcut -Leaf))
+            if ($links.CreateShortcut($shortcut).TargetPath -ne $exe.FullName) { throw "Wrong target for $shortcut" }
+            if ($item.ExtendedProperty('System.AppUserModel.ID') -ne 'org.classact.desktop') {
+              throw "Wrong AppUserModelID for $shortcut"
+            }
+          }
+          $report = "$env:RUNNER_TEMP\smoke.json"
+          $run = Start-Process -FilePath $exe.FullName -ArgumentList "--smoke-test=$report" -PassThru
+          if (-not $run.WaitForExit(300000)) { $run.Kill(); throw 'Smoke test timed out' }
+          Get-Content $report
+          if ($run.ExitCode -ne 0) { throw "Smoke test failed ($($run.ExitCode))" }
+          $uninstaller = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait
+          # The uninstaller finishes from a copy of itself; wait for it.
+          for ($i = 0; $i -lt 60 -and (Test-Path $exe.FullName); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path $exe.FullName) { throw 'The uninstaller left the app behind' }
+          foreach ($shortcut in $shortcuts) {
+            if (Test-Path -LiteralPath $shortcut) { throw "Uninstall left $shortcut behind" }
+          }
+          if (-not (Test-Path "$env:APPDATA\ClassAct\classact-data.json")) { throw 'Uninstalling removed user data' }
+          Write-Host 'Installed (x64 chosen), smoke-tested and uninstalled; user data kept.'
+      - name: Pictures of the installer's pages
+        # Best effort: drives the installer on the runner's desktop.
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        run: scripts/desktop/nsis-screenshots.ps1 -Setup "release\ClassAct-$env:VERSION-Windows-Setup.exe" -Out "$env:RUNNER_TEMP\screenshots"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: windows-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with: { path: 'release/ClassAct-*-Windows-Setup.exe', archive: false, retention-days: 14, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: internal-update-files-windows
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            release/latest.yml
+            release/ClassAct-*-Windows-Setup.exe.blockmap
+            release/signing-windows.json
+
+  downloads:
+    name: Downloads, checksums and release notes
+    needs: [version, test, linux, mac, mac-intel, windows]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - name: The downloads
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { pattern: '?lass?ct[-_]*', path: release, merge-multiple: true }
+      - name: The update files and signing reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { pattern: 'internal-update-files-*', path: release, merge-multiple: true }
+      - name: Checksums, release notes and summary
+        run: |
+          ls -la release
+          node scripts/desktop/release-notes.mjs --dir release --version "$VERSION" \
+            --repo "$RELEASE_REPOSITORY" --source-repo "$GITHUB_REPOSITORY" \
+            --source-public "${{ github.event.repository.visibility == 'public' }}" \
+            --attested "${{ github.event.repository.visibility == 'public' && startsWith(github.ref, 'refs/tags/v') }}" \
+            --commit "$GITHUB_SHA" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --signing release/signing-windows.json,release/signing-mac.json \
+            --notes release-notes.md --sums SHA256SUMS.txt --summary "$GITHUB_STEP_SUMMARY"
+          bash scripts/desktop/component-sources.sh
+          cp public/{classact-license,third-party-notices}.txt .
+          sha256sum classact-license.txt third-party-notices.txt component-sources.tar.gz >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: internal-release-notes
+          retention-days: 14
+          path: |
+            release-notes.md
+            SHA256SUMS.txt
+            classact-license.txt
+            third-party-notices.txt
+            component-sources.tar.gz
+
+  release:
+    name: GitHub Release
+    if: github.repository == 'openlawlabofficial/ClassActApp' && startsWith(github.ref, 'refs/tags/v')
+    needs: [version, downloads]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - name: The downloads
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { pattern: '?lass?ct[-_]*', path: release, merge-multiple: true }
+      - name: The update files, release notes and checksums
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { pattern: 'internal-{update-files-*,release-notes}', path: release, merge-multiple: true }
+      - name: Gather exactly the release's files
+        run: |
+          mkdir publish
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { releaseFiles } from './scripts/desktop/release-files.mjs';
+            const { downloads, updates } = releaseFiles(process.env.VERSION);
+            for (const { file } of [...downloads, ...updates]) fs.copyFileSync('release/' + file, 'publish/' + file);
+          "
+          cp release/{SHA256SUMS.txt,classact-license.txt,third-party-notices.txt,component-sources.tar.gz} publish/
+          cmp public/classact-license.txt publish/classact-license.txt
+          cmp public/third-party-notices.txt publish/third-party-notices.txt
+          (cd publish && sha256sum -c SHA256SUMS.txt)
+          ls -la publish
+      - name: Build provenance (public repositories)
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: 'publish/*'
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=()
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          test "$(gh api "repos/$RELEASE_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" publish/* --repo "$RELEASE_REPOSITORY" --verify-tag --title "ClassAct $VERSION" \
+            --notes-file release/release-notes.md --generate-notes --draft "${flags[@]}"
+          gh release download "$TAG" --repo "$RELEASE_REPOSITORY" --dir verified
+          diff -qr publish verified

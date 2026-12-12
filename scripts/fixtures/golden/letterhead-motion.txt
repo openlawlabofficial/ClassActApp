@@ -1,0 +1,105 @@
+attorneyBlock p1 spacing=1.15 before=0 attorneyName="JANE Q. ADVOCATE (SBN 123456)"
+  paragraph p1 :: "JANE Q. ADVOCATE (SBN 123456)"  {attorneyName="JANE Q. ADVOCATE (SBN 123456)"}
+  paragraph p1 :: "jadvocate@example.invalid"  {attorneyDetail="jadvocate@example.invalid"}
+  paragraph p1 :: "EXAMPLE LAW GROUP LLP"  {attorneyDetail="EXAMPLE LAW GROUP LLP"}
+  paragraph p1 :: "100 Market Street, Suite 500"  {attorneyDetail="100 Market Street, Suite 500"}
+  paragraph p1 :: "San Francisco, California 94105"  {attorneyDetail="San Francisco, California 94105"}
+  paragraph p1 :: "Telephone: (415) 555-0100"  {attorneyContact="(415) 555-0100"}
+representationLine p1 spacing=1.15 before=14 party="Plaintiff RIVERA HOLDINGS, INC."
+  paragraph p1 :: "Attorneys for Plaintiff\nRIVERA HOLDINGS, INC."  {representedParty="Plaintiff\nRIVERA HOLDINGS, INC."}
+courtHeading p1 spacing=1.15 before=28
+  heading align=center p1 :: "UNITED STATES DISTRICT COURT"  {courtName="UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "NORTHERN DISTRICT OF CALIFORNIA"  {courtDivision="NORTHERN DISTRICT OF CALIFORNIA"}
+captionBlock p1 spacing=1.15 before=14 caseNumber="Case No. 3:26-cv-01234-ABC" documentTitle="PLAINTIFF'S NOTICE OF MOTION AND MOTION FOR PRELIMINARY INJUNCTION"
+  splitLine line=caption-row p1
+    splitLineSegment :: "RIVERA HOLDINGS, INC., a California"  {partyName#1="RIVERA HOLDINGS, INC., a California"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Case No. 3:26-cv-01234-ABC"  {caseNumber="3:26-cv-01234-ABC"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "corporation,"  {partyName#1="corporation"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "PLAINTIFF'S NOTICE OF MOTION AND"  {documentTitle#2="PLAINTIFF'S NOTICE OF MOTION AND"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "Plaintiff,"  {partyRole="Plaintiff"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "MOTION FOR PRELIMINARY"  {documentTitle#2="MOTION FOR PRELIMINARY"}
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "INJUNCTION"  {documentTitle#2="INJUNCTION"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "v."
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Date: March 5, 2027"  {hearingDate="March 5, 2027"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "NORTHSTAR LOGISTICS LLC, a Delaware"  {partyName#3="NORTHSTAR LOGISTICS LLC, a Delaware"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Time: 10:00 a.m."  {hearingTime="10:00 a.m."}
+  splitLine line=caption-row p1
+    splitLineSegment :: "limited liability company,"  {partyName#3="limited liability company"}
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Judge: Hon. Alex B. Carter"  {assignedJudge="Hon. Alex B. Carter"}
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Defendant."  {partyRole="Defendant"}
+    structuralElement role=caption-brace
+  structuralElement role=caption-rule
+paragraph p1 before=9 :: "TO ALL PARTIES AND THEIR ATTORNEYS OF RECORD:"
+paragraph p1 first=36 before=0 :: "PLEASE TAKE NOTICE that on March 5, 2027, at 10:00 a.m., Plaintiff Rivera Holdings, Inc. will and hereby does move for a preliminary injunction restraining Defendant from using the confidential routing data described in the accompanying declaration."
+classActSection p1 titleSource="heading" sectionKind="preliminary-statement" depth=2
+  heading p1 before=6 :: "I. INTRODUCTION"
+  paragraph p1 first=36 before=0 :: "Defendant took Plaintiff's routing data on its way out the door and has used it to solicit Plaintiff's customers ever since. Each week of delay costs Plaintiff accounts it cannot recover, and the balance of hardships tips sharply in its favor."
+classActSection p2 titleSource="heading" sectionKind="argument" depth=2
+  heading p2 before=0 :: "II. ARGUMENT"
+  paragraph p2 first=36 before=0 :: "A party seeking a preliminary injunction must show a likelihood of success on the merits, irreparable harm, a favorable balance of equities, and that relief serves the public interest. As the Supreme Court has explained:"
+  blockquote p2 spacing=1.15 indent=36 before=0
+    paragraph :: "A plaintiff seeking a preliminary injunction must establish that he is likely to succeed on the merits, that he is likely to suffer irreparable harm in the absence of preliminary relief, and that an injunction is in the public interest."
+  paragraph p2 first=36 before=5 :: "Each factor favors Plaintiff here, and the motion should be granted for the reasons that follow and those stated in the supporting declaration filed with this motion."
+closingBlock p2 before=14
+  splitLine line=date-line p2
+    splitLineSegment :: "Dated: February 1, 2027"  {signingDate="February 1, 2027"}
+    splitLineSegment :: "Respectfully submitted,"
+signatureBlock p2 spacing=1.15 before=9 signerName="Jane Q. Advocate"
+  paragraph p2 indent=252 :: "EXAMPLE LAW GROUP LLP"  {signerFirm="EXAMPLE LAW GROUP LLP"}
+  paragraph p2 indent=252 :: "By: /s/ Jane Q. Advocate"  {electronicSignature="/s/ Jane Q. Advocate"}
+  paragraph p2 indent=274 :: "Jane Q. Advocate"  {signerName="Jane Q. Advocate"}
+  paragraph p2 indent=274 :: "Attorneys for Plaintiff"  {representedParty#4="Plaintiff"}
+  paragraph p2 indent=274 :: "RIVERA HOLDINGS, INC."  {representedParty#4="RIVERA HOLDINGS, INC."}
+certificateBlock p3 before=0
+  heading align=center p3 before=0 :: "CERTIFICATE OF SERVICE"
+  paragraph p3 first=36 before=0 :: "I hereby certify that on February 1, 2027, I electronically filed the foregoing with the Clerk of the Court using the CM/ECF system, which will send notification of such filing to all counsel of record."
+  signatureBlock p3 spacing=1.15 before=19 signerName="Jane Q. Advocate"
+    paragraph p3 indent=252 :: "/s/ Jane Q. Advocate"  {electronicSignature="/s/ Jane Q. Advocate"}
+    paragraph p3 indent=252 :: "Jane Q. Advocate"  {signerName="Jane Q. Advocate"}
+--- sourceLayout
+{
+  "pageCount": 3,
+  "lineSpacing": 2,
+  "footerText": "PL.'S MOT. FOR PRELIM. INJ. - CASE NO. 3:26-cv-01234-ABC",
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 1,
+      "text": "1"
+    },
+    {
+      "page": 2,
+      "text": "2"
+    },
+    {
+      "page": 3,
+      "text": "3"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

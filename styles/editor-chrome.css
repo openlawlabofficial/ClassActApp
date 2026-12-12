@@ -1,0 +1,1345 @@
+/*
+ * The submission editor's frame: the editor bar, the panels beside the
+ * document, in-document table and picture tools, and the Review screen.
+ * Imported after document-ribbon.css.
+ */
+
+/* ---- Editor bar ---------------------------------------------------------- */
+
+.draft-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back identity actions"
+    "back identity checklist";
+  align-items: center;
+  gap: 2px 16px;
+  margin-bottom: 10px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.draft-bar__back {
+  grid-area: back;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-inline-end: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: none;
+  color: var(--fg-secondary);
+  font: 500 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.draft-bar__back:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.draft-bar__identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.draft-bar__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.draft-bar__title-row h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-bar .submission-status__badge {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+}
+
+/* The date is in the line below; the badge only speaks when it is late. */
+.draft-bar .submission-status__deadline:not(.submission-status__deadline--overdue) {
+  display: none;
+}
+
+.draft-bar .submission-status__deadline--overdue {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: 0.75rem;
+}
+
+.draft-bar__meta {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-bar__meta span:empty {
+  display: none;
+}
+
+.draft-bar__meta span:not(:empty) ~ span:not(:empty)::before {
+  margin-inline: 6px;
+  color: var(--fg-subtle);
+  content: "·";
+}
+
+.draft-bar__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.draft-bar__panels {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.draft-bar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-secondary);
+  font: 500 0.78rem/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.draft-bar__toggle:hover {
+  color: var(--fg);
+}
+
+.draft-bar__toggle[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.draft-bar__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--fg-secondary);
+  cursor: pointer;
+}
+
+.draft-bar__icon:hover {
+  border-color: var(--border-subtle);
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.draft-bar__button,
+.review-bar__actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.draft-bar__checklist {
+  grid-area: checklist;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--fg-muted);
+  font-size: 0.72rem;
+}
+
+.draft-bar__progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-bar__checks {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draft-bar__checks .submission-status__checklist-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font-size: inherit;
+}
+
+.draft-bar__checks .submission-status__check-icon {
+  width: auto;
+  height: auto;
+  font-size: 0.8rem;
+}
+
+.draft-bar__checks .is-complete {
+  color: var(--success-text);
+}
+
+.draft-bar :focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
+}
+
+@media (max-width: 960px) {
+  .draft-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back actions"
+      "identity identity"
+      "checklist checklist";
+    padding: 8px;
+  }
+
+  .draft-bar__back {
+    border: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .draft-bar__identity {
+    padding-inline: 4px;
+  }
+
+  .draft-bar__checklist {
+    justify-content: flex-start;
+    padding-inline: 4px;
+  }
+
+  .draft-bar__toggle span,
+  .draft-bar__button:not(#submission-move-review) span {
+    display: none;
+  }
+}
+
+/* ---- Panels beside the document ------------------------------------------ */
+
+/* The editor uses the whole window in both views. */
+@media screen {
+  .app-main:has(#submission-draft:not([hidden], .hidden)) {
+    max-width: none;
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+}
+
+#submission-draft [data-draft-panel="block"] {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+#submission-draft {
+  --draft-pane-height: calc(100dvh - var(--app-bar-height) - 24px);
+}
+
+#submission-draft .draft-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+.draft-panel__close {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-secondary);
+  cursor: pointer;
+}
+
+.draft-panel__close:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+#submission-draft .draft-sidebar__intro h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+/* The panels have a ✕ of their own, top right; keep their titles clear of it. */
+#submission-draft :is(.draft-sidebar__intro, .draft-config__header) {
+  padding-inline-end: 32px;
+}
+
+/* Narrow windows: the panels are drawers that open over the document, below
+   the editor bar (or the app bar once that has scrolled away), and close with
+   ✕, Esc or a click on the page. A closed drawer
+   is gone entirely, with nothing left at the edge to cover the page. */
+@media (max-width: 999.98px) {
+  #submission-draft {
+    --drawer-top: max(var(--app-bar-height), var(--draft-drawer-top, 0px));
+  }
+
+  #submission-draft :is(.draft-sidebar, .draft-config) {
+    top: calc(var(--drawer-top) + 8px);
+    width: min(320px, calc(100vw - 24px));
+    max-width: none;
+    transform: none;
+    transition: none;
+  }
+
+  #submission-draft .draft-sidebar {
+    left: 12px;
+  }
+
+  #submission-draft .draft-config {
+    right: 12px;
+  }
+
+  #submission-draft :is(.draft-sidebar, .draft-config) > .panel {
+    max-height: calc(100dvh - var(--drawer-top) - 16px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  #submission-draft .draft-sidebar.is-collapsed,
+  #submission-draft .draft-config.hidden,
+  #submission-draft .draft-config.is-temporarily-hidden,
+  #submission-draft .draft-layout.is-sidebars-hidden .draft-sidebar {
+    display: none;
+  }
+}
+
+/* Wide windows: the panels dock beside the document and never cover it. */
+@media (min-width: 1000px) {
+  #submission-draft .draft-layout {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "left main right";
+  }
+
+  #submission-draft .draft-main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  #submission-draft :is(.draft-sidebar, .draft-config) {
+    position: sticky;
+    top: calc(var(--app-bar-height) + 8px);
+    right: auto;
+    left: auto;
+    z-index: 1;
+    max-width: none;
+    transform: none;
+    transition: none;
+  }
+
+  #submission-draft .draft-sidebar {
+    grid-area: left;
+    width: clamp(240px, 22vw, 300px);
+    margin-inline-end: 12px;
+  }
+
+  #submission-draft .draft-config {
+    grid-area: right;
+    width: clamp(240px, 22vw, 280px);
+    margin-inline-start: 12px;
+    opacity: 1;
+  }
+
+  #submission-draft :is(.draft-sidebar, .draft-config) > .panel {
+    max-height: var(--draft-pane-height);
+  }
+
+  #submission-draft .draft-sidebar.is-collapsed,
+  #submission-draft .draft-config.hidden,
+  #submission-draft .draft-config.is-temporarily-hidden,
+  #submission-draft .draft-layout.is-sidebars-hidden .draft-sidebar {
+    display: none;
+  }
+}
+
+/* Document view fills the window under the bar, as a word processor does. */
+@media screen and (min-width: 720px) {
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-writing-space {
+    height: max(28rem, calc(100dvh - var(--app-bar-height) - var(--draft-bar-height, 72px) - 36px));
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) {
+    --draft-pane-height: max(28rem, calc(100dvh - var(--app-bar-height) - var(--draft-bar-height, 72px) - 36px));
+  }
+}
+
+#submission-draft .draft-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#submission-draft .draft-editor {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 8px;
+}
+
+/* Structure view keeps its block editor; the ribbon sits on a card above it. */
+#submission-draft:has([data-draft-panel="block"]:not(.is-hidden)) .document-ribbon {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+#submission-draft:has([data-draft-panel="block"]:not(.is-hidden)) .document-ribbon__panel {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+#submission-draft .draft-compare {
+  min-height: 0;
+}
+
+@media screen {
+  /* The editor body takes what the writing space has left and scrolls
+     inside it, at every width. */
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare.is-active {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 0.6fr);
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare__editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare__editor .draft-editor__body {
+    border-top: 0;
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare__preview {
+    position: static;
+    min-height: 0;
+    overflow: auto;
+    border-top: 1px solid var(--border);
+    background: var(--desk);
+  }
+}
+
+@media screen and (min-width: 720px) {
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare.is-active {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.6fr);
+  }
+
+  #submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) .draft-compare__preview {
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+.draft-compare__preview .review-preview {
+  height: 100%;
+}
+
+.draft-compare__pages {
+  padding: 12px;
+  zoom: 0.5;
+}
+
+/* ---- Tables in the document ---------------------------------------------- */
+
+.draft-document-editor__content .tableWrapper {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+
+.draft-document-editor__content .tableWrapper table {
+  margin: 0;
+}
+
+.draft-document-editor__content :is(td, th) {
+  position: relative;
+  border-color: var(--paper-rule);
+}
+
+.draft-document-editor__content th {
+  background: color-mix(in srgb, var(--sky-500) 12%, var(--paper));
+  color: var(--paper-fg);
+  font-weight: 700;
+}
+
+.draft-document-editor__content :is(td, th) > p {
+  margin: 0;
+}
+
+/* Cells chosen by dragging across a table. */
+.draft-document-editor__content .selectedCell::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent-indicator) 22%, transparent);
+  pointer-events: none;
+  content: "";
+}
+
+.draft-document-editor__content .column-resize-handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: var(--accent-indicator);
+  pointer-events: none;
+}
+
+.draft-document-editor__content.resize-cursor {
+  cursor: col-resize;
+}
+
+/* ---- Pictures: the small bar over a selected picture --------------------- */
+
+.document-image__controls {
+  top: -42px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.document-image__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  color: var(--fg-secondary);
+  font: 600 0.72rem/1 var(--font-sans);
+}
+
+.document-image__control--danger {
+  color: var(--danger-text);
+}
+
+.document-image__divider {
+  align-self: stretch;
+}
+
+/* ---- Paragraph marks and the format painter -------------------------------- */
+
+#submission-document-editor.show-marks .tiptap :is(p, h1, h2, h3, h4, h5, h6)::after {
+  margin-inline-start: 0.12em;
+  color: var(--sky-500);
+  font: 400 0.85em/1 var(--font-sans);
+  content: "¶";
+}
+
+#submission-document-editor.show-marks .tiptap br::after {
+  content: "↵";
+}
+
+#submission-document-editor.is-format-painting .tiptap {
+  cursor: copy;
+}
+
+@media print {
+  .draft-bar,
+  .draft-panel__close {
+    display: none;
+  }
+}
+
+#submission-draft:has([data-draft-panel="document"]:not(.is-hidden)) :is(.draft-main, .draft-editor) {
+  padding: 0;
+}
+
+/* ---- Review ------------------------------------------------------------------- */
+
+@media screen {
+  .app-main:has(#submission-review:not([hidden], .hidden)) {
+    max-width: none;
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+}
+
+#submission-review {
+  --review-chrome: calc(var(--app-bar-height) + 160px);
+}
+
+.review-bar__actions .button.hidden {
+  display: none;
+}
+
+.review-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+.review-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--border-subtle);
+}
+
+.review-toolbar__group--end {
+  margin-inline-start: auto;
+  padding-inline-end: 0;
+  border: 0;
+}
+
+:is(.review-toolbar, .redaction-bar) .rv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg);
+  font: 500 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+:is(.review-toolbar, .redaction-bar) .rv .ribbon-icon {
+  color: var(--fg-secondary);
+}
+
+:is(.review-toolbar, .redaction-bar) .rv:hover {
+  border-color: var(--border-subtle);
+  background: var(--surface-hover);
+}
+
+:is(.review-toolbar, .redaction-bar) .rv[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+:is(.review-toolbar, .redaction-bar) .rv[aria-pressed="true"] .ribbon-icon {
+  color: currentcolor;
+}
+
+.review-toolbar .rv--track[aria-pressed="true"] {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.review-toolbar .rv[hidden] {
+  display: none;
+}
+
+.review-toolbar .rv:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.review-toolbar .rv--icon {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+}
+
+.review-toolbar .rv--zoom {
+  min-width: 56px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.review-toolbar, .redaction-bar) :focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: -1px;
+}
+
+.rv-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 4px;
+  color: var(--fg-secondary);
+}
+
+.rv-field select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.review-doc-tabs[hidden] {
+  display: none;
+}
+
+.review-doc-tabs {
+  margin-inline-end: 8px;
+}
+
+.review-hint {
+  margin: 0;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+}
+
+.review-workspace__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 380px);
+  height: max(30rem, calc(100dvh - var(--review-chrome)));
+  min-height: 0;
+}
+
+/* The viewfinder: the pages on the desk, filling the space and scrolling. */
+.review-canvas {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--desk);
+  scrollbar-gutter: stable;
+}
+
+#submission-review .review-viewer__document {
+  display: block;
+}
+
+#submission-review .review-viewer__content {
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: none;
+}
+
+#submission-review .review-viewer__content > .review-document {
+  min-width: min-content;
+  padding: 24px;
+  background: none;
+}
+
+#submission-review .review-viewer__content:not(:has(.review-document)) {
+  max-width: 8.5in;
+  margin: 24px auto;
+  padding: 1in;
+  background: var(--gray-0);
+  box-shadow: 0 3px 16px color-mix(in srgb, var(--gray-900) 18%, transparent);
+}
+
+.review-empty {
+  margin: 48px auto;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+/* Track changes: added words green and underlined, removed words red and
+   struck through, as in a word processor. */
+.review-viewer__content ins.track-change {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--green-500) 12%, transparent);
+  color: var(--green-700);
+  text-decoration: underline;
+  text-decoration-color: var(--green-500);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.review-viewer__content del.track-change {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--red-500) 8%, transparent);
+  color: var(--red-600);
+  text-decoration: line-through;
+  text-decoration-color: var(--red-500);
+  text-decoration-thickness: 1.5px;
+}
+
+/* An accepted change reads as the text it becomes. */
+.review-viewer__content ins.track-change[data-status="accepted"],
+.review-viewer__content.markup-final ins.track-change {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.review-viewer__content del.track-change[data-status="accepted"],
+.review-viewer__content.markup-final del.track-change {
+  display: none;
+}
+
+.review-viewer__content.markup-original ins.track-change {
+  display: none;
+}
+
+.review-viewer__content.markup-original del.track-change {
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.review-viewer__content .track-change.is-current-change {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
+}
+
+.review-viewer__content.is-tracking {
+  caret-color: var(--green-700);
+}
+
+.review-viewer__content.is-tracking .review-document__page {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green-500) 45%, transparent), 0 3px 16px color-mix(in srgb, var(--gray-900) 18%, transparent);
+}
+
+/* Side panel: comments and changes. */
+.review-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-start: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.review-sidebar__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.review-sidebar__tabs button {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--fg-secondary);
+  font: 500 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.review-sidebar__tabs button[aria-selected="true"] {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.review-sidebar__tabs button[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 16px 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent-indicator);
+  content: "";
+}
+
+.review-count {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-active);
+  color: var(--fg-secondary);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-count.has-pending {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.review-sidebar__panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.review-sidebar__panel[hidden] {
+  display: none;
+}
+
+.review-sidebar__note {
+  margin: 0 0 10px;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+#submission-review .review-annotation__list {
+  margin: 0;
+  gap: 8px;
+}
+
+#submission-review .review-annotation__item {
+  padding: 10px;
+  border-radius: var(--radius-md);
+}
+
+.review-change__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-change__item {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.review-change__item--insert { border-inline-start-color: var(--green-500); }
+.review-change__item--delete { border-inline-start-color: var(--red-500); }
+.review-change__item.is-current { box-shadow: 0 0 0 2px var(--focus-ring); }
+.review-change__item.is-accepted { opacity: 0.7; }
+.review-change__item--empty { border-inline-start-color: var(--border-subtle); }
+
+.review-change__body {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-change__kind {
+  color: var(--fg-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.review-change__text {
+  overflow-wrap: anywhere;
+  font-family: var(--font-document);
+  font-size: 0.875rem;
+}
+
+.review-change__item--insert .review-change__text {
+  color: var(--green-700);
+  text-decoration: underline;
+  text-decoration-color: var(--green-500);
+}
+
+.review-change__item--delete .review-change__text {
+  color: var(--red-600);
+  text-decoration: line-through;
+}
+
+.review-change__meta {
+  color: var(--fg-muted);
+  font-size: 0.72rem;
+}
+
+.review-change__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.review-change__actions button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.review-change__accept { color: var(--success-text); }
+.review-change__reject { color: var(--danger-text); }
+.review-change__actions button:hover { border-color: var(--border-subtle); background: var(--surface-hover); }
+
+.review-sidebar__details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--fg-muted);
+  font-size: 0.72rem;
+}
+
+.review-sidebar__details dt {
+  font-weight: 600;
+}
+
+.review-sidebar__details dd {
+  margin: 0;
+}
+
+.redraft-changes {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+}
+
+.redraft-changes p {
+  margin: 0 0 6px;
+}
+
+.redraft-changes.hidden,
+.redraft-changes label[hidden] {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .review-workspace__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(24rem, 1fr) auto;
+    height: auto;
+  }
+
+  .review-canvas {
+    max-height: 75dvh;
+  }
+
+  .review-sidebar {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .review-toolbar .rv span {
+    display: none;
+  }
+}
+
+/* Phones: the back arrow beside the title, the actions on their own row. */
+@media (max-width: 600px) {
+  .draft-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back identity"
+      "actions actions"
+      "checklist checklist";
+    gap: 6px 8px;
+  }
+
+  .draft-bar__back {
+    align-self: start;
+    padding: 6px;
+  }
+
+  .draft-bar__back span {
+    display: none;
+  }
+
+  .draft-bar__identity {
+    padding-inline: 0;
+  }
+
+  .draft-bar__actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .review-bar__actions {
+    justify-content: flex-end;
+  }
+
+  .draft-bar__checklist {
+    padding-inline: 0;
+  }
+}
+
+/* Structure view scrolls the page: the ribbon stays in reach under the app bar. */
+@media screen {
+  #submission-draft:has([data-draft-panel="block"]:not(.is-hidden)) .document-ribbon {
+    position: sticky;
+    z-index: 6;
+    top: var(--app-bar-height);
+    box-shadow: 0 6px 12px -10px color-mix(in srgb, var(--gray-900) 35%, transparent);
+  }
+}
+
+/* Block configuration names the block in two lines at most (a paragraph's
+   name is its opening words). */
+#submission-draft .draft-config__header h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* The outline fits its panel: nodes shrink, long labels (case numbers)
+   wrap, and a label runs to two lines at most. */
+#submission-draft-tree-sidebar .draft-tree {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+#submission-draft-tree-sidebar .draft-tree .draft-tree {
+  margin-left: 8px;
+}
+
+#submission-draft-tree-sidebar .draft-tree__item {
+  min-width: 0;
+  padding-left: 16px;
+}
+
+#submission-draft-tree-sidebar .draft-tree__node {
+  min-width: 0;
+  padding: 6px 8px;
+}
+
+#submission-draft-tree-sidebar .draft-tree__label {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+#submission-draft-tree-sidebar .draft-config__body {
+  overflow-x: hidden;
+}
+
+/* The shortcut hint is one line; the full text is its tooltip. */
+#submission-draft .draft-editor__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Redaction (lib/editor-redaction.js), done in Review's Redaction mode.
+   Marked text is a grey box: in the draft the words stay readable and
+   editable, and in Review they are hidden until shown. Taken out on leaving
+   redaction, it is hatched in red while marking, as it is about to go.
+   Applied redactions, and every redaction in an export, are solid black
+   bars that print as black. */
+[data-redaction="marked"] {
+  background: color-mix(in srgb, var(--gray-500) 28%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--gray-600) 55%, transparent);
+  outline-offset: 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+[data-redaction="applied"] {
+  background: var(--black);
+  color: var(--black);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Legacy Review renders are measured before their word spans are removed. */
+.redaction__word {
+  display: inline-block;
+  overflow: hidden;
+  color: transparent;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+[data-redaction-box] {
+  background: none;
+}
+
+.redaction__rectangle {
+  display: inline-block;
+  height: 0.75em;
+  vertical-align: baseline;
+  background: var(--black);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+[data-redaction-box="enhanced"] .redaction__rectangle {
+  height: 12px;
+}
+
+[data-redaction="applied"] ::selection,
+[data-redaction="applied"]::selection {
+  background: var(--black);
+  color: var(--black);
+}
+
+/* A footnote mark inside a redaction stays readable; its note is not part
+   of the redaction. */
+[data-redaction="applied"] sup[data-legal-footnote] {
+  background: var(--paper);
+  color: var(--paper-fg);
+}
+
+/* Redaction mode's bar, under Review's toolbar (app.js, Redaction mode). */
+.redaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+.redaction-bar.hidden {
+  display: none;
+}
+
+.redaction-bar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.redaction-bar .rv {
+  border-color: var(--border-control);
+  background: var(--surface);
+}
+
+.redaction-bar__timing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+
+.redaction-bar__timing legend {
+  float: left;
+  margin-inline-end: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.redaction-bar__timing label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.redaction-bar__note {
+  flex-basis: 100%;
+}
+
+.redaction-bar__done {
+  margin-inline-start: auto;
+}
+
+/* Review: a solid grey box over the words until "Show redacted text" (or
+   Track changes, to edit them, or Redaction mode). Export takes the words
+   out. */
+.review-document [data-redaction="marked"],
+.review-viewer__content [data-redaction="marked"] {
+  background: var(--gray-400);
+  color: transparent;
+  outline: 0;
+}
+
+.review-viewer__content [data-redaction="marked"] * {
+  color: inherit;
+}
+
+.review-viewer__content.show-redacted [data-redaction="marked"],
+.review-viewer__content[contenteditable="true"] [data-redaction="marked"],
+#submission-review.is-redacting .review-viewer__content [data-redaction="marked"] {
+  background: color-mix(in srgb, var(--gray-400) 40%, transparent);
+  color: inherit;
+  outline: 1px dashed var(--gray-600);
+}
+
+/* Taken out on leaving redaction: hatched in red while marking, as the
+   words are about to go. */
+#submission-review.is-redacting[data-redaction-timing="leave"] .review-viewer__content [data-redaction="marked"] {
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--red-600) 22%, transparent) 0 3px, transparent 3px 6px);
+  outline: 1px dashed var(--red-600);
+}
+
+.review-toolbar__group[hidden] {
+  display: none;
+}

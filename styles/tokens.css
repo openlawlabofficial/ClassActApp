@@ -1,0 +1,731 @@
+/*
+ * Design tokens — Ink & Copper.
+ *
+ * The only file allowed to contain colour literals (enforced by
+ * .stylelintrc.json). Components read the semantic tokens; the primitive
+ * ramps exist so those come from one shared set.
+ *
+ * Themes
+ *   Light is the default. Dark applies when the system asks for it, unless
+ *   the person picked Light in Settings (html[data-theme="light"]), or when
+ *   they picked Dark (html[data-theme="dark"]).
+ *
+ * Paper
+ *   Document sheets (Document view, the paginated review and the packet
+ *   render) always use the light token set, so a filing looks like a filing
+ *   whatever the application theme. The desk behind the sheets follows the
+ *   theme.
+ *
+ * Brand vs. meaning
+ *   Copper is ClassAct's identity and interaction accent. Green, amber and
+ *   red keep their operational meanings (done, upcoming/warning,
+ *   overdue/destructive); a subdued blue is kept for informational states.
+ */
+
+/* Primitives and theme-independent tokens -------------------------------- */
+:root {
+  /* Ink: charcoal-navy neutrals (light-mode text, dark-mode surfaces). */
+  --ink-950: #0d1216;
+  --ink-925: #11161b;
+  --ink-900: #141a20;
+  --ink-875: #182028;
+  --ink-850: #1b232b;
+  --ink-800: #1e2730;
+  --ink-775: #222c36;
+  --ink-750: #252f39;
+  --ink-725: #28343f;
+  --ink-700: #2f3b47;
+  --ink-650: #333f4a;
+  --ink-600: #39444d;
+  --ink-550: #4a5660;
+  --ink-500: #5f6763;
+  --ink-450: #858c89;
+  --ink-400: #a7ada9;
+  --ink-300: #d3d2cd;
+  --ink-200: #f1eee8;
+
+  /* Stone: warm ivory neutrals (light-mode surfaces). */
+  --stone-0: #fffefb;
+  --stone-25: #fbfaf6;
+  --stone-50: #f9f7f2;
+  --stone-75: #f6f3ed;
+  --stone-100: #f4f1ea;
+  --stone-150: #efebe3;
+  --stone-200: #ebe7df;
+  --stone-250: #e7e2d8;
+  --stone-300: #dcd7cd;
+  --stone-350: #cfc9bd;
+  --stone-400: #c4beb1;
+  --stone-500: #abada8;
+  --stone-600: #8a8d89;
+  --stone-700: #636764;
+  --stone-800: #3c4650;
+
+  /* Copper. 500 is the brand copper; 600 is the fill that carries white
+     text at AA contrast; 700 is the deep bronze used for copper text. */
+  --copper-50: #faf3ec;
+  --copper-100: #f4e8dc;
+  --copper-150: #efdcc8;
+  --copper-200: #e8cdb2;
+  --copper-300: #e5b58b;
+  --copper-400: #d79a67;
+  --copper-500: #b47745;
+  --copper-600: #a0663a;
+  --copper-700: #8a5631;
+  --copper-800: #6f4427;
+  --copper-dark-soft: #40352d;
+  --copper-dark-soft-hover: #4b3e33;
+  --copper-dark-border: #6b5240;
+
+  /* Navigation ink: the top bar and phone tab bar, the same in both
+     themes. Copper is lifted slightly so it holds on the ink. */
+  --navy-900: #182632;
+  --navy-800: #243645;
+  --navy-700: #344a5a;
+  --navy-300: #b8c3cb;
+  --copper-nav: #c58c67;
+
+  /* Pure white and black, and the document ink used by paper only. */
+  --white: #ffffff;
+  --black: #000000;
+  --paper-ink: #1b1f24;
+  --paper-grey: #5f6670;
+  --paper-rule: #d6d8dc;
+
+  /* The desk behind document sheets follows the theme, so it is declared
+     here on :root only, never on the paper. */
+  --desk: var(--stone-200);
+  --desk-shadow: color-mix(in srgb, var(--ink-900) 16%, transparent);
+
+  /* Theme-independent tokens ---------------------------------------------- */
+
+  /* Navigation bar */
+  --nav-bg: var(--navy-900);
+  --nav-fg: var(--ink-200);
+  --nav-fg-muted: var(--navy-300);
+  --nav-hover: var(--navy-800);
+  --nav-active: var(--navy-700);
+  --nav-accent: var(--copper-nav);
+  --nav-divider: color-mix(in srgb, var(--navy-300) 22%, transparent);
+  --nav-control-border: color-mix(in srgb, var(--navy-300) 34%, transparent);
+  --nav-control-border-hover: color-mix(in srgb, var(--navy-300) 55%, transparent);
+
+  /* Workspaces: the connectivity button on the ink bar and the dark
+     collaboration surface (panel and dialogs). Theme-independent: the
+     workspace interface looks the same in light and dark mode. */
+  --collab-idle: var(--navy-300);
+  --collab-ok: #7fc493;
+  --collab-warn: #e8b85f;
+  --collab-error: #f0857a;
+  --ws-bg: var(--navy-900);
+  --ws-raised: var(--navy-800);
+  --ws-hover: var(--navy-700);
+  --ws-sunken: #121d27;
+  --ws-fg: var(--ink-200);
+  --ws-fg-secondary: var(--ink-300);
+  --ws-fg-muted: var(--navy-300);
+  --ws-border: color-mix(in srgb, var(--navy-300) 20%, transparent);
+  --ws-border-strong: color-mix(in srgb, var(--navy-300) 38%, transparent);
+  --ws-accent: var(--copper-nav);
+  --ws-danger: #e58a80;
+  --ws-danger-soft: #34222a;
+  --ws-danger-border: #6a3a3a;
+  --ws-success: #7dbb8e;
+  --ws-success-soft: #1d3029;
+  --ws-success-border: #2f4d3a;
+  --ws-warning: #e0b160;
+  --ws-warning-soft: #33301f;
+  --ws-warning-border: #5a4724;
+
+  /* Typography. Geist for the application; Geist Mono for docket numbers,
+     identifiers and structured metadata. Documents keep their own serif. */
+  --font-sans: "Geist Variable", "Geist", "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-document: "Times New Roman", Georgia, serif;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.625rem;
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --tracking-tight: -0.018em;
+  --tracking-snug: -0.01em;
+  --tracking-caps: 0.06em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Geometry: subtly rounded, never soft. */
+  --radius-xs: 3px;
+  --radius-sm: 4px;      /* navigation selections, menu items, chips in tight spots */
+  --radius-md: 6px;      /* buttons, inputs, dropdowns */
+  --radius-lg: 8px;      /* cards and panels */
+  --radius-xl: 10px;     /* large working containers */
+  --radius-dialog: 12px; /* dialogs */
+  --radius-pill: 999px;  /* status pills and filters */
+  --control-height: 34px;
+  --control-height-sm: 28px;
+  --border-width: 1px;
+
+  /* Layout */
+  --content-max: 1200px;
+  --app-bar-height: 52px;
+  --bottom-nav-height: 60px;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-end: max(16px, env(safe-area-inset-right, 0px));
+
+  /* Motion: short and precise. */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layering */
+  --z-sticky: 10;
+  --z-app-bar: 30;
+  --z-toast: 60;
+}
+
+/* Categorical hue ramps. Used for colour-coded content (block types in the
+   Structure view, evidence and citation marks, timeline categories). Their
+   dark versions below keep the same roles: 50–100 tinted backgrounds,
+   200–400 borders, 500–600 solid marks, 700–800 text. Declared on the paper
+   too, so marks inside a document stay printable. */
+:root,
+.draft-document-editor__content,
+.review-document__page,
+.review-render {
+  --gray-0: #ffffff;
+  --gray-25: #fbfaf6;
+  --gray-50: #f9f7f2;
+  --gray-75: #f6f3ed;
+  --gray-100: #efebe3;
+  --gray-150: #e7e2d8;
+  --gray-200: #dcd7cd;
+  --gray-300: #c4beb1;
+  --gray-400: #8a8d89;
+  --gray-500: #6d716f;
+  --gray-600: #5f6466;
+  --gray-700: #3c4650;
+  --gray-800: #2b3540;
+  --gray-900: #252f39;
+  --gray-950: #141a20;
+  /* blue: subdued, for informational states only */
+  --blue-25: #f6f8fb;
+  --blue-50: #edf2f8;
+  --blue-100: #dde7f2;
+  --blue-200: #c3d4e7;
+  --blue-300: #9db8d6;
+  --blue-400: #6f94bd;
+  --blue-500: #4a76a6;
+  --blue-600: #335e8a;
+  --blue-700: #284c72;
+  --blue-800: #1f3b5a;
+  --blue-900: #172c44;
+  --sand-25: #fbfaf6;
+  --sand-50: #f4f1ea;
+  --sand-100: #ebe7df;
+  --sand-200: #e2ddd2;
+  --sand-400: #d2b48f;
+  --sand-500: #b47745;
+  --sand-700: #5f6466;
+  --sky-50: #eff6fa;
+  --sky-100: #dcebf3;
+  --sky-300: #9cc3da;
+  --sky-500: #5a93b8;
+  --sky-700: #3b6286;
+  --sky-800: #2c4767;
+  --red-50: #fbf1ef;
+  --red-100: #f7e2de;
+  --red-200: #eecac4;
+  --red-300: #e3aaa1;
+  --red-400: #d07a6f;
+  --red-500: #c25a4e;
+  --red-600: #b2433a;
+  --red-700: #973730;
+  --red-800: #7a2b25;
+  --green-50: #eff6f0;
+  --green-100: #e0eee2;
+  --green-200: #c5dbc9;
+  --green-300: #9cc3a5;
+  --green-400: #6f9f7b;
+  --green-500: #4d8a5f;
+  --green-600: #3f7a52;
+  --green-700: #2f6b44;
+  --green-800: #245436;
+  --amber-50: #fcf6e9;
+  --amber-100: #fbf1de;
+  --amber-200: #f2deb3;
+  --amber-300: #e8c47c;
+  --amber-400: #dca54a;
+  --amber-500: #c98a24;
+  --amber-600: #a86c16;
+  --amber-700: #8a5a12;
+  --amber-800: #6e470f;
+  --amber-900: #4f330b;
+  --orange-50: #fcf4ed;
+  --orange-100: #f8e7d8;
+  --orange-200: #f0cfb0;
+  --orange-300: #e6b386;
+  --orange-400: #da975e;
+  --orange-500: #c97c3c;
+  --orange-600: #a9642c;
+  --orange-700: #874d22;
+  --violet-50: #f6f3fb;
+  --violet-100: #ebe5f6;
+  --violet-200: #d9cfee;
+  --violet-300: #bcaade;
+  --violet-400: #9a84c9;
+  --violet-500: #7f68b5;
+  --violet-600: #6a539f;
+  --violet-700: #523f80;
+  --teal-50: #eaf4f2;
+  --teal-600: #2f6f68;
+  --pink-50: #faeef2;
+  --pink-600: #a3416a;
+  --yellow-100: #fbefb3;
+  --yellow-400: #e9c43e;
+
+  /* Semantic tokens: light ----------------------------------------------- */
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: var(--stone-100);
+  --nav-edge: var(--navy-900);
+  --surface: var(--stone-0);
+  --surface-raised: var(--stone-0);
+  --surface-subtle: var(--stone-50);
+  --surface-sunken: var(--stone-75);
+  --surface-hover: var(--stone-150);
+  --surface-active: var(--stone-200);
+  --surface-tint: var(--stone-200);
+  --surface-tint-hover: var(--stone-250);
+  --surface-inverse: var(--ink-750);
+  --fg-inverse: var(--ink-200);
+
+  /* Borders: structural, then interactive controls */
+  --border-subtle: var(--stone-250);
+  --border: var(--stone-300);
+  --border-strong: var(--stone-400);
+  --border-control: var(--stone-350);
+  --border-control-hover: var(--stone-600);
+
+  /* Text */
+  --fg: var(--ink-750);
+  --fg-secondary: var(--stone-800);
+  --fg-muted: var(--stone-700);
+  --fg-subtle: var(--stone-600);
+  --fg-disabled: var(--stone-500);
+  --fg-warm: var(--stone-700);
+  --fg-on-solid: var(--white);
+
+  /* Copper accent */
+  --accent: var(--copper-600);
+  --accent-hover: var(--copper-700);
+  --accent-active: var(--copper-800);
+  --accent-fg: var(--white);
+  --accent-indicator: var(--copper-500);
+  --accent-soft: var(--copper-50);
+  --accent-soft-hover: var(--copper-100);
+  --accent-selected: var(--copper-100);
+  --accent-border: var(--copper-200);
+  --accent-border-strong: var(--copper-400);
+  --accent-text: var(--copper-700);
+
+  /* Informational (subdued blue) */
+  --info: var(--blue-600);
+  --info-soft: var(--blue-50);
+  --info-border: var(--blue-200);
+  --info-text: var(--blue-700);
+
+  /* Status */
+  --danger: var(--red-600);
+  --danger-hover: var(--red-700);
+  --danger-fg: var(--white);
+  --danger-soft: var(--red-50);
+  --danger-soft-hover: var(--red-100);
+  --danger-border: var(--red-200);
+  --danger-text: var(--red-700);
+  --success: var(--green-600);
+  --success-fg: var(--white);
+  --success-soft: var(--green-50);
+  --success-border: var(--green-200);
+  --success-text: var(--green-700);
+  --warning: var(--amber-500);
+  --warning-soft: var(--amber-100);
+  --warning-border: var(--amber-200);
+  --warning-text: var(--amber-700);
+  --highlight: var(--yellow-100);
+
+  /* Paper (always light) */
+  --paper: var(--white);
+  --paper-fg: var(--paper-ink);
+  --paper-muted: var(--paper-grey);
+
+  /* Overlays, focus and elevation. Panels rely on borders; shadows are for
+     things that float (menus, popovers, dialogs, toasts). */
+  --overlay: color-mix(in srgb, var(--ink-900) 38%, transparent);
+  --focus-color: var(--copper-500);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--copper-500) 30%, transparent);
+  --shadow-color: color-mix(in srgb, var(--ink-900) 8%, transparent);
+  --shadow-xs: 0 1px 1px var(--shadow-color);
+  --shadow-sm: 0 1px 2px var(--shadow-color);
+  --shadow-md: 0 6px 16px -4px color-mix(in srgb, var(--ink-900) 12%, transparent), 0 1px 3px var(--shadow-color);
+  --shadow-lg: 0 24px 56px -12px color-mix(in srgb, var(--ink-900) 22%, transparent), 0 2px 6px var(--shadow-color);
+  --scrim-shadow: color-mix(in srgb, var(--ink-900) 18%, transparent);
+}
+
+
+/* Semantic tokens: dark --------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --gray-0: var(--ink-800);
+    --gray-25: var(--ink-775);
+    --gray-50: var(--ink-775);
+    --gray-75: var(--ink-875);
+    --gray-100: var(--ink-725);
+    --gray-150: var(--ink-650);
+    --gray-200: var(--ink-600);
+    --gray-300: var(--ink-550);
+    --gray-400: var(--ink-450);
+    --gray-500: var(--ink-450);
+    --gray-600: var(--ink-400);
+    --gray-700: var(--ink-300);
+    --gray-800: var(--ink-200);
+    --gray-900: var(--ink-200);
+    --gray-950: var(--ink-950);
+    --blue-25: #1a232d;
+    --blue-50: #1d2d3d;
+    --blue-100: #233649;
+    --blue-200: #2d4660;
+    --blue-300: #3d5c7c;
+    --blue-400: #5a7fa6;
+    --blue-500: #7399c2;
+    --blue-600: #8fb4da;
+    --blue-700: #a9c7e6;
+    --blue-800: #c4d9ef;
+    --blue-900: #dce9f6;
+    --sand-25: var(--ink-775);
+    --sand-50: var(--ink-875);
+    --sand-100: var(--ink-875);
+    --sand-200: var(--ink-725);
+    --sand-400: #8a6a4c;
+    --sand-500: var(--copper-400);
+    --sand-700: var(--ink-400);
+    --sky-50: #1a2a35;
+    --sky-100: #203545;
+    --sky-300: #345673;
+    --sky-500: #6fa5c9;
+    --sky-700: #98c2de;
+    --sky-800: #b9d6ea;
+    --red-50: #2e1f21;
+    --red-100: #3a2426;
+    --red-200: #5e3330;
+    --red-300: #7c403b;
+    --red-400: #b65e55;
+    --red-500: #d06d62;
+    --red-600: #e58a80;
+    --red-700: #eea59c;
+    --red-800: #f5c2bc;
+    --green-50: #1b2b23;
+    --green-100: #1f3328;
+    --green-200: #2f4d3a;
+    --green-300: #3e6a4e;
+    --green-400: #5a8f69;
+    --green-500: #6ca97c;
+    --green-600: #7dbb8e;
+    --green-700: #9dcfaa;
+    --green-800: #bfe0c7;
+    --amber-50: #2f2719;
+    --amber-100: #382e1c;
+    --amber-200: #5a4724;
+    --amber-300: #7d6230;
+    --amber-400: #b48a3e;
+    --amber-500: #d4a350;
+    --amber-600: #e0b160;
+    --amber-700: #e9c47f;
+    --amber-800: #f0d6a3;
+    --amber-900: #f6e6c6;
+    --orange-50: #2e241c;
+    --orange-100: #3a2c21;
+    --orange-200: #5a412d;
+    --orange-300: #7a5639;
+    --orange-400: #b07a4c;
+    --orange-500: #cf9461;
+    --orange-600: #dfa977;
+    --orange-700: #ebc19a;
+    --violet-50: #241f30;
+    --violet-100: #2c2539;
+    --violet-200: #3f3554;
+    --violet-300: #574a73;
+    --violet-400: #8270a8;
+    --violet-500: #9d8bc6;
+    --violet-600: #b2a2d6;
+    --violet-700: #cabde6;
+    --teal-50: #172a29;
+    --teal-600: #7cc0b6;
+    --pink-50: #2f1e26;
+    --pink-600: #e08fb1;
+    --yellow-100: #4a4020;
+    --yellow-400: #c9a63a;
+
+    --bg: var(--ink-900);
+    --nav-edge: color-mix(in srgb, var(--navy-300) 16%, transparent);
+    --surface: var(--ink-800);
+    --surface-raised: var(--ink-725);
+    --surface-subtle: var(--ink-775);
+    --surface-sunken: var(--ink-875);
+    --surface-hover: var(--ink-725);
+    --surface-active: var(--ink-700);
+    --surface-tint: var(--ink-875);
+    --surface-tint-hover: var(--ink-775);
+    --surface-inverse: var(--ink-200);
+    --fg-inverse: var(--ink-750);
+
+    --border-subtle: var(--ink-650);
+    --border: var(--ink-600);
+    --border-strong: var(--ink-550);
+    --border-control: var(--ink-550);
+    --border-control-hover: var(--ink-450);
+
+    --fg: var(--ink-200);
+    --fg-secondary: var(--ink-300);
+    --fg-muted: var(--ink-400);
+    --fg-subtle: var(--ink-450);
+    --fg-disabled: var(--ink-500);
+    --fg-warm: var(--ink-400);
+    --fg-on-solid: var(--ink-900);
+
+    --accent: var(--copper-400);
+    --accent-hover: var(--copper-300);
+    --accent-active: var(--copper-200);
+    --accent-fg: var(--ink-900);
+    --accent-indicator: var(--copper-400);
+    --accent-soft: color-mix(in srgb, var(--copper-dark-soft) 70%, var(--ink-800));
+    --accent-soft-hover: var(--copper-dark-soft);
+    --accent-selected: var(--copper-dark-soft);
+    --accent-border: var(--copper-dark-border);
+    --accent-border-strong: var(--copper-400);
+    --accent-text: var(--copper-400);
+
+    --info: var(--blue-600);
+    --info-soft: var(--blue-50);
+    --info-border: var(--blue-200);
+    --info-text: var(--blue-600);
+
+    --danger: var(--red-600);
+    --danger-hover: var(--red-700);
+    --danger-fg: var(--ink-900);
+    --danger-soft: var(--red-50);
+    --danger-soft-hover: var(--red-100);
+    --danger-border: var(--red-200);
+    --danger-text: var(--red-600);
+    --success: var(--green-600);
+    --success-fg: var(--ink-900);
+    --success-soft: var(--green-50);
+    --success-border: var(--green-200);
+    --success-text: var(--green-600);
+    --warning: var(--amber-600);
+    --warning-soft: var(--amber-100);
+    --warning-border: var(--amber-200);
+    --warning-text: var(--amber-600);
+    --highlight: var(--yellow-100);
+
+    --desk: var(--ink-950);
+    --desk-shadow: color-mix(in srgb, var(--black) 55%, transparent);
+
+    --overlay: color-mix(in srgb, var(--ink-950) 62%, transparent);
+    --focus-color: var(--copper-400);
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--copper-400) 32%, transparent);
+    --shadow-color: color-mix(in srgb, var(--black) 35%, transparent);
+    --shadow-md: 0 8px 20px -6px color-mix(in srgb, var(--black) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink-200) 4%, transparent);
+    --shadow-lg: 0 28px 64px -12px color-mix(in srgb, var(--black) 65%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink-200) 5%, transparent);
+    --scrim-shadow: color-mix(in srgb, var(--black) 45%, transparent);
+  }
+}
+
+/* Same values, chosen explicitly in Settings regardless of the system. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --gray-0: var(--ink-800);
+  --gray-25: var(--ink-775);
+  --gray-50: var(--ink-775);
+  --gray-75: var(--ink-875);
+  --gray-100: var(--ink-725);
+  --gray-150: var(--ink-650);
+  --gray-200: var(--ink-600);
+  --gray-300: var(--ink-550);
+  --gray-400: var(--ink-450);
+  --gray-500: var(--ink-450);
+  --gray-600: var(--ink-400);
+  --gray-700: var(--ink-300);
+  --gray-800: var(--ink-200);
+  --gray-900: var(--ink-200);
+  --gray-950: var(--ink-950);
+  --blue-25: #1a232d;
+  --blue-50: #1d2d3d;
+  --blue-100: #233649;
+  --blue-200: #2d4660;
+  --blue-300: #3d5c7c;
+  --blue-400: #5a7fa6;
+  --blue-500: #7399c2;
+  --blue-600: #8fb4da;
+  --blue-700: #a9c7e6;
+  --blue-800: #c4d9ef;
+  --blue-900: #dce9f6;
+  --sand-25: var(--ink-775);
+  --sand-50: var(--ink-875);
+  --sand-100: var(--ink-875);
+  --sand-200: var(--ink-725);
+  --sand-400: #8a6a4c;
+  --sand-500: var(--copper-400);
+  --sand-700: var(--ink-400);
+  --sky-50: #1a2a35;
+  --sky-100: #203545;
+  --sky-300: #345673;
+  --sky-500: #6fa5c9;
+  --sky-700: #98c2de;
+  --sky-800: #b9d6ea;
+  --red-50: #2e1f21;
+  --red-100: #3a2426;
+  --red-200: #5e3330;
+  --red-300: #7c403b;
+  --red-400: #b65e55;
+  --red-500: #d06d62;
+  --red-600: #e58a80;
+  --red-700: #eea59c;
+  --red-800: #f5c2bc;
+  --green-50: #1b2b23;
+  --green-100: #1f3328;
+  --green-200: #2f4d3a;
+  --green-300: #3e6a4e;
+  --green-400: #5a8f69;
+  --green-500: #6ca97c;
+  --green-600: #7dbb8e;
+  --green-700: #9dcfaa;
+  --green-800: #bfe0c7;
+  --amber-50: #2f2719;
+  --amber-100: #382e1c;
+  --amber-200: #5a4724;
+  --amber-300: #7d6230;
+  --amber-400: #b48a3e;
+  --amber-500: #d4a350;
+  --amber-600: #e0b160;
+  --amber-700: #e9c47f;
+  --amber-800: #f0d6a3;
+  --amber-900: #f6e6c6;
+  --orange-50: #2e241c;
+  --orange-100: #3a2c21;
+  --orange-200: #5a412d;
+  --orange-300: #7a5639;
+  --orange-400: #b07a4c;
+  --orange-500: #cf9461;
+  --orange-600: #dfa977;
+  --orange-700: #ebc19a;
+  --violet-50: #241f30;
+  --violet-100: #2c2539;
+  --violet-200: #3f3554;
+  --violet-300: #574a73;
+  --violet-400: #8270a8;
+  --violet-500: #9d8bc6;
+  --violet-600: #b2a2d6;
+  --violet-700: #cabde6;
+  --teal-50: #172a29;
+  --teal-600: #7cc0b6;
+  --pink-50: #2f1e26;
+  --pink-600: #e08fb1;
+  --yellow-100: #4a4020;
+  --yellow-400: #c9a63a;
+
+  --bg: var(--ink-900);
+  --nav-edge: color-mix(in srgb, var(--navy-300) 16%, transparent);
+  --surface: var(--ink-800);
+  --surface-raised: var(--ink-725);
+  --surface-subtle: var(--ink-775);
+  --surface-sunken: var(--ink-875);
+  --surface-hover: var(--ink-725);
+  --surface-active: var(--ink-700);
+  --surface-tint: var(--ink-875);
+  --surface-tint-hover: var(--ink-775);
+  --surface-inverse: var(--ink-200);
+  --fg-inverse: var(--ink-750);
+
+  --border-subtle: var(--ink-650);
+  --border: var(--ink-600);
+  --border-strong: var(--ink-550);
+  --border-control: var(--ink-550);
+  --border-control-hover: var(--ink-450);
+
+  --fg: var(--ink-200);
+  --fg-secondary: var(--ink-300);
+  --fg-muted: var(--ink-400);
+  --fg-subtle: var(--ink-450);
+  --fg-disabled: var(--ink-500);
+  --fg-warm: var(--ink-400);
+  --fg-on-solid: var(--ink-900);
+
+  --accent: var(--copper-400);
+  --accent-hover: var(--copper-300);
+  --accent-active: var(--copper-200);
+  --accent-fg: var(--ink-900);
+  --accent-indicator: var(--copper-400);
+  --accent-soft: color-mix(in srgb, var(--copper-dark-soft) 70%, var(--ink-800));
+  --accent-soft-hover: var(--copper-dark-soft);
+  --accent-selected: var(--copper-dark-soft);
+  --accent-border: var(--copper-dark-border);
+  --accent-border-strong: var(--copper-400);
+  --accent-text: var(--copper-400);
+
+  --info: var(--blue-600);
+  --info-soft: var(--blue-50);
+  --info-border: var(--blue-200);
+  --info-text: var(--blue-600);
+
+  --danger: var(--red-600);
+  --danger-hover: var(--red-700);
+  --danger-fg: var(--ink-900);
+  --danger-soft: var(--red-50);
+  --danger-soft-hover: var(--red-100);
+  --danger-border: var(--red-200);
+  --danger-text: var(--red-600);
+  --success: var(--green-600);
+  --success-fg: var(--ink-900);
+  --success-soft: var(--green-50);
+  --success-border: var(--green-200);
+  --success-text: var(--green-600);
+  --warning: var(--amber-600);
+  --warning-soft: var(--amber-100);
+  --warning-border: var(--amber-200);
+  --warning-text: var(--amber-600);
+  --highlight: var(--yellow-100);
+
+  --desk: var(--ink-950);
+  --desk-shadow: color-mix(in srgb, var(--black) 55%, transparent);
+
+  --overlay: color-mix(in srgb, var(--ink-950) 62%, transparent);
+  --focus-color: var(--copper-400);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--copper-400) 32%, transparent);
+  --shadow-color: color-mix(in srgb, var(--black) 35%, transparent);
+  --shadow-md: 0 8px 20px -6px color-mix(in srgb, var(--black) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink-200) 4%, transparent);
+  --shadow-lg: 0 28px 64px -12px color-mix(in srgb, var(--black) 65%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink-200) 5%, transparent);
+  --scrim-shadow: color-mix(in srgb, var(--black) 45%, transparent);
+}

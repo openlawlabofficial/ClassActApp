@@ -1,0 +1,90 @@
+courtHeading p1 spacing=1.15 before=0
+  heading align=center p1 :: "UNITED STATES DISTRICT COURT"  {courtName="UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "SOUTHERN DISTRICT OF FLORIDA"  {courtDivision="SOUTHERN DISTRICT OF FLORIDA"}
+captionBlock p1 spacing=1.15 before=14 caseNumber="Case No. 9:26-cv-00071-TST" documentTitle="CORPORATE DISCLOSURE STATEMENT OF DEFENDANT SAMPLE RECORDS, LLC"
+  paragraph align=center p1 :: "Case No. 9:26-cv-00071-TST"  {caseNumber="9:26-cv-00071-TST"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "ALEX DEMO, SAMPLE CAPITAL"  {partyName#1="ALEX DEMO, SAMPLE CAPITAL"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "PARTNERS, INC., and EXAMPLE"  {partyName#1="PARTNERS, INC., and EXAMPLE"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "TRADING GROUP, LLC"  {partyName#1="TRADING GROUP, LLC"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Plaintiffs,"  {partyRole="Plaintiffs"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "vs."
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "SAMPLE RECORDS, LLC,"  {partyName#2="SAMPLE RECORDS, LLC,"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "EXAMPLE DATA RESEARCH,"  {partyName#2="EXAMPLE DATA RESEARCH,"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "LLC, RILEY SAMPLE, TAYLOR"  {partyName#2="LLC, RILEY SAMPLE, TAYLOR"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "TESTER, CAMERON EXAMPLE,"  {partyName#2="TESTER, CAMERON EXAMPLE,"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "and JAMIE DOE,"  {partyName#2="and JAMIE DOE"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Defendants."  {partyRole="Defendants"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  structuralElement role=caption-rule
+titleBlock p1 spacing=1.15 before=28
+  heading align=center p1 :: "CORPORATE DISCLOSURE STATEMENT\nOF DEFENDANT SAMPLE RECORDS, LLC"  {documentTitle="CORPORATE DISCLOSURE STATEMENT\nOF DEFENDANT SAMPLE RECORDS, LLC"}
+paragraph p1 first=36 before=7 :: "Pursuant to Federal Rule of Civil Procedure 7.1, Defendant, Sample Records, LLC, states that it has no parent corporation and no publicly held owner."
+signatureBlock p1 spacing=1.15 before=7 signerName="R. Casey Example"
+  paragraph p1 indent=252 :: "Avery Q. Demo & R. Casey Example"  {principal#3="Avery Q. Demo & R. Casey Example"}
+  paragraph p1 indent=252 :: "Fla. Bar Nos. 0000001 & 0000002"  {signerBarNumber="Fla. Bar Nos. 0000001 & 0000002"}
+  paragraph p1 indent=252 :: "counsel@example.invalid"  {signerEmail="counsel@example.invalid"}
+  paragraph p1 indent=252 :: "Avery Q. Demo, P.A."  {signerFirm="Avery Q. Demo, P.A."}
+  paragraph p1 indent=252 :: "Attorneys for Defendant"  {representedParty#4="Defendant"}
+  paragraph p1 indent=252 :: "Example Law Plaza"  {signerAddress#5="Example Law Plaza"}
+  paragraph p1 indent=252 :: "100 Sample Avenue, Suite 100"  {signerAddress#5="100 Sample Avenue, Suite 100"}
+  paragraph p1 indent=252 :: "Example, Florida 00000"  {signerAddress#5="Example, Florida 00000"}
+  paragraph p1 indent=252 :: "Tel: (305) 555-0105"  {signerPhone="(305) 555-0105"}
+  paragraph p1 indent=252 :: "By: s/ R. Casey Example"  {electronicSignature="s/ R. Casey Example"}
+  paragraph p1 indent=306 :: "R. Casey Example"  {signerName="R. Casey Example"}
+certificateBlock p2 before=0
+  heading align=center p2 before=0 :: "CERTIFICATE OF SERVICE"
+  paragraph p2 first=36 before=0 :: "I certify that I filed the disclosure through the court's electronic filing system on March 4, 2026, and served all counsel of record."
+  signatureBlock p2 spacing=1.15 before=7 signerName="R. Casey Example"
+    paragraph p2 indent=303 :: "s/ R. Casey Example"  {electronicSignature="s/ R. Casey Example"}
+    paragraph p2 indent=306 :: "R. Casey Example"  {signerName="R. Casey Example"}
+--- sourceLayout
+{
+  "pageCount": 2,
+  "lineSpacing": 2.3,
+  "footerText": null,
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 2,
+      "text": "2"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

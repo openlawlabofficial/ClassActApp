@@ -1,0 +1,55 @@
+courtHeading p1 spacing=1.15 before=0
+  heading align=center p1 :: "IN THE UNITED STATES DISTRICT COURT"  {courtName="IN THE UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "FOR THE DISTRICT OF COLORADO"  {courtDivision="FOR THE DISTRICT OF COLORADO"}
+captionBlock p1 spacing=2.3 before=7 caseNumber="Civil Action No. 1:26-cv-04567-DEF" documentTitle="PLAINTIFF'S RESPONSE IN OPPOSITION TO DEFENDANTS' MOTION TO DISMISS"
+  paragraph p1 :: "Civil Action No. 1:26-cv-04567-DEF"  {caseNumber="1:26-cv-04567-DEF"}
+  paragraph p1 :: "MARGARET T. OKAFOR,"  {partyName#1="MARGARET T. OKAFOR"}
+  paragraph p1 indent=36 :: "Plaintiff,"  {partyRole="Plaintiff"}
+  paragraph p1 :: "v."
+  paragraph p1 :: "CITY OF ELMWOOD, and"  {partyName#2="CITY OF ELMWOOD, and"}
+  paragraph p1 :: "OFFICER DANIEL REYES, in his individual capacity,"  {partyName#2="OFFICER DANIEL REYES, in his individual capacity"}
+  paragraph p1 indent=36 :: "Defendants."  {partyRole="Defendants"}
+titleBlock p1 spacing=1.15 before=7
+  heading align=center p1 :: "PLAINTIFF'S RESPONSE IN OPPOSITION TO\nDEFENDANTS' MOTION TO DISMISS"  {documentTitle="PLAINTIFF'S RESPONSE IN OPPOSITION TO\nDEFENDANTS' MOTION TO DISMISS"}
+paragraph p1 first=36 before=5 :: "Plaintiff Margaret T. Okafor, through counsel, responds in opposition to Defendants' Motion to Dismiss (ECF No. 14). The complaint pleads facts that, taken as true, state a plausible claim for relief, and the motion should be denied."
+paragraph p1 first=36 before=0 :: "Defendants' qualified immunity argument fails at this stage because the right at issue was clearly established long before the events alleged in the complaint."
+closingBlock p2 before=0
+  paragraph p2 indent=252 :: "Respectfully submitted,"
+signatureBlock p2 spacing=1.15 before=9 signerName="Thomas R. Whitfield"
+  paragraph p2 indent=252 :: "s/ Thomas R. Whitfield"  {electronicSignature="s/ Thomas R. Whitfield"}
+  paragraph p2 indent=252 :: "Thomas R. Whitfield"  {signerName="Thomas R. Whitfield"}
+  paragraph p2 indent=252 :: "WHITFIELD & ASSOCIATES, P.C."  {signerFirm="WHITFIELD & ASSOCIATES, P.C."}
+  paragraph p2 indent=252 :: "1600 Broadway, Suite 2200"  {signerAddress#3="1600 Broadway, Suite 2200"}
+  paragraph p2 indent=252 :: "Denver, Colorado 80202"  {signerAddress#3="Denver, Colorado 80202"}
+  paragraph p2 indent=252 :: "(303) 555-0142"  {signerPhone="(303) 555-0142"}
+  paragraph p2 indent=252 :: "trw@whitfieldlaw.example"  {signerEmail="trw@whitfieldlaw.example"}
+  paragraph p2 indent=252 :: "Counsel for Plaintiff"  {representedParty#4="Plaintiff"}
+certificateBlock p2 before=19
+  heading align=center p2 before=0 :: "CERTIFICATE OF SERVICE"
+  paragraph p2 first=36 before=0 :: "I certify that on January 12, 2027, I filed the foregoing using the CM/ECF system, which will send notice to all counsel of record."
+  signatureBlock p2 before=14
+    paragraph p2 indent=252 :: "s/ Thomas R. Whitfield"  {electronicSignature="s/ Thomas R. Whitfield"}
+--- sourceLayout
+{
+  "pageCount": 2,
+  "lineSpacing": 2,
+  "footerText": null,
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 1,
+      "text": "1"
+    },
+    {
+      "page": 2,
+      "text": "2"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

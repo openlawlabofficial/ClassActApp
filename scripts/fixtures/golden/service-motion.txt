@@ -1,0 +1,91 @@
+courtHeading p1 spacing=1.05 before=0
+  heading align=center p1 :: "UNITED STATES DISTRICT COURT"  {courtName="UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "DISTRICT OF MASSACHUSETTS"  {courtDivision="DISTRICT OF MASSACHUSETTS"}
+captionBlock p1 spacing=1.05 before=13 caseNumber="Civil Action No. 26-00042-TST" documentTitle="UNITED STATES’S CROSS-MOTION TO DISMISS, OR, IN THE ALTERNATIVE, TO REQUIRE THE PLAINTIFF TO EFFECT PROPER SERVICE ON THE FEDERAL DEFENDANT"
+  splitLine line=caption-row p1
+    splitLineSegment :: "AVERY SAMPLE, on behalf of"  {partyName#1="AVERY SAMPLE, on behalf of"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "minor X.Y.,"  {partyName#1="minor X.Y."}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Plaintiff,"  {partyRole="Plaintiff"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "v."
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Civil Action No. 26-00042-TST"  {caseNumber="26-00042-TST"}
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "UNITED STATES DEPARTMENT OF"  {partyName#2="UNITED STATES DEPARTMENT OF"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "EDUCATION AND EXAMPLE STATE"  {partyName#2="EDUCATION AND EXAMPLE STATE"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "BOARD OF EDUCATION"  {partyName#2="BOARD OF EDUCATION"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Defendants."  {partyRole="Defendants"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  structuralElement role=caption-rule
+titleBlock p1 spacing=1.1 before=26
+  heading align=center p1 :: "UNITED STATES’S CROSS-MOTION TO DISMISS, OR,\nIN THE ALTERNATIVE, TO REQUIRE THE PLAINTIFF\nTO EFFECT PROPER SERVICE ON THE FEDERAL DEFENDANT"  {documentTitle="UNITED STATES’S CROSS-MOTION TO DISMISS, OR,\nIN THE ALTERNATIVE, TO REQUIRE THE PLAINTIFF\nTO EFFECT PROPER SERVICE ON THE FEDERAL DEFENDANT"}
+paragraph p1 first=36 before=6 :: "The United States of America moves for dismissal of the sample complaint. The clerk received the initial documents on Monday. The return of service records delivery to a building that has been vacant since the previous spring. The attached declaration describes the changes to the department's mailing address and gives the address for new filings. Counsel has invited the parties to agree on a new deadline. In support of this Cross-Motion to Dismiss, the department relies on the declaration and the notice filed with this motion. Alternatively, the department requests an order directing the Plaintiff to Effect Proper Service by delivering the required papers to the Federal Defendant."
+closingBlock p2 before=0
+  paragraph p2 indent=252 :: "Respectfully submitted,"
+signatureBlock p2 spacing=1.05 before=7 signerName="JORDAN R. SAMPLE" signerTitle="Assistant U.S. Attorney"
+  paragraph p2 indent=252 :: "MORGAN Q. EXAMPLE"  {principal#3="MORGAN Q. EXAMPLE"}
+  paragraph p2 indent=252 :: "United States Attorney"  {principal#3="United States Attorney"}
+  paragraph p2 indent=216 :: "By: /s/ Jordan R. Sample"  {electronicSignature="/s/ Jordan R. Sample"}
+  paragraph p2 indent=252 :: "JORDAN R. SAMPLE"  {signerName="JORDAN R. SAMPLE"}
+  paragraph p2 indent=252 :: "Assistant U.S. Attorney"  {signerTitle="Assistant U.S. Attorney"}
+  paragraph p2 indent=252 :: "Example Federal Courthouse"  {signerAddress#4="Example Federal Courthouse"}
+  paragraph p2 indent=252 :: "100 Example Way, Suite 100"  {signerAddress#4="100 Example Way, Suite 100"}
+  paragraph p2 indent=252 :: "Example, MA 00000"  {signerAddress#4="Example, MA 00000"}
+  splitLine line=date-line p2
+    splitLineSegment :: "Dated: February 24, 2026"  {signingDate="February 24, 2026"}
+    splitLineSegment :: "(617) 555-0102"  {signerPhone="(617) 555-0102"}
+certificateBlock p2 before=13
+  heading align=center p2 before=0 :: "CERTIFICATION UNDER L.R. 7.1"
+  paragraph p2 spacing=1.05 first=36 before=7 :: "I certify that the parties discussed the disputed delivery on February 20, 2026, and agreed to exchange copies of the returns. They could not agree on a new deadline."
+  signatureBlock p2 spacing=1.1 before=14 signerName="JORDAN R. SAMPLE" signerTitle="Assistant U.S. Attorney"
+    paragraph p2 indent=252 :: "/s/ Jordan R. Sample"  {electronicSignature="/s/ Jordan R. Sample"}
+    paragraph p2 indent=252 :: "JORDAN R. SAMPLE"  {signerName="JORDAN R. SAMPLE"}
+    paragraph p2 indent=252 :: "Assistant U.S. Attorney"  {signerTitle="Assistant U.S. Attorney"}
+certificateBlock p2 before=11
+  heading align=center p2 before=0 :: "CERTIFICATE OF SERVICE"
+  paragraph p2 spacing=1.05 first=36 before=7 :: "I certify that the filing system sent a copy of this motion and the declaration to all registered counsel on February 24, 2026. Copies were also mailed to the parties."
+  signatureBlock p2 spacing=1.1 before=14 signerName="JORDAN R. SAMPLE" signerTitle="Assistant U.S. Attorney"
+    paragraph p2 indent=252 :: "/s/ Jordan R. Sample"  {electronicSignature="/s/ Jordan R. Sample"}
+    paragraph p2 indent=252 :: "JORDAN R. SAMPLE"  {signerName="JORDAN R. SAMPLE"}
+    paragraph p2 indent=252 :: "Assistant U.S. Attorney"  {signerTitle="Assistant U.S. Attorney"}
+--- sourceLayout
+{
+  "pageCount": 2,
+  "lineSpacing": 2.15,
+  "footerText": null,
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 2,
+      "text": "2"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

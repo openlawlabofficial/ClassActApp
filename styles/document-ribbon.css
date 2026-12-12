@@ -1,0 +1,997 @@
+/*
+ * The document ribbon (both editor views), its menus and the status bar.
+ * Groups hold large buttons (icon over label) and stacks of small rows,
+ * as in a word processor. A control the current view cannot use is
+ * disabled and greyed, never hidden (lib/document-ribbon.js setView).
+ */
+.document-ribbon,
+.document-status,
+.ribbon-menu {
+  --ribbon-ink: var(--fg);
+  --ribbon-muted: var(--fg-muted);
+  --ribbon-line: var(--border-subtle);
+  --ribbon-hover: var(--surface-hover);
+  --ribbon-pressed: var(--accent-soft);
+  --ribbon-pressed-border: var(--accent-border);
+  --ribbon-context: var(--info-text);
+  --ribbon-context-soft: var(--info-soft);
+  --ribbon-row: 26px;
+  --ribbon-body: 82px;
+
+  color: var(--ribbon-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+}
+
+.document-ribbon [hidden],
+.document-ribbon[hidden],
+.document-ruler[hidden] {
+  display: none;
+}
+
+.document-ribbon {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  container: ribbon / inline-size;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.ribbon-icon {
+  flex: none;
+  pointer-events: none;
+}
+
+/* ---- Tab row: quick access, tabs, view switch ------------------------- */
+
+.document-ribbon__nav {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 38px;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--ribbon-line);
+}
+
+.document-ribbon__qat {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-inline-end: 6px;
+  margin-block: 7px;
+  border-inline-end: 1px solid var(--ribbon-line);
+}
+
+.document-ribbon__tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.document-ribbon__tabs button {
+  position: relative;
+  flex: none;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fg-secondary);
+  font: 500 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.document-ribbon__tabs button:hover {
+  color: var(--fg);
+  background: var(--ribbon-hover);
+}
+
+.document-ribbon__tabs button[aria-selected="true"] {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.document-ribbon__tabs button[aria-selected="true"]::after {
+  position: absolute;
+  inset: auto 9px 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent-indicator);
+  content: "";
+}
+
+/* File: the solid tab at the start, as in a word processor. */
+.document-ribbon__tabs .document-ribbon__file-tab {
+  margin-block: 6px;
+  padding-inline: 13px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--fg-on-solid);
+  font-weight: 600;
+}
+
+.document-ribbon__tabs .document-ribbon__file-tab:hover {
+  background: var(--accent-hover);
+  color: var(--fg-on-solid);
+}
+
+.document-ribbon__tabs .document-ribbon__file-tab[aria-selected="true"] {
+  background: var(--accent-active);
+  color: var(--fg-on-solid);
+}
+
+.document-ribbon__tabs .document-ribbon__file-tab[aria-selected="true"]::after {
+  display: none;
+}
+
+/* Table and picture tabs appear with their selection, tinted and banded so
+   they read as tools for what is selected. */
+.document-ribbon__tabs button[data-ribbon-context] {
+  margin-top: 4px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--ribbon-context-soft);
+  box-shadow: inset 0 3px 0 var(--ribbon-context);
+  color: var(--ribbon-context);
+  font-weight: 600;
+}
+
+.document-ribbon__tabs button[data-ribbon-context] + button[data-ribbon-context] {
+  margin-inline-start: -2px;
+}
+
+.document-ribbon__tabs button[data-ribbon-context][aria-selected="true"]::after {
+  background: var(--ribbon-context);
+}
+
+.document-ribbon__tabs button[data-ribbon-context].is-new {
+  animation: ribbon-context-arrive 1.2s var(--ease-out, ease-out);
+}
+
+@keyframes ribbon-context-arrive {
+  0%, 40% { box-shadow: inset 0 3px 0 var(--ribbon-context), 0 0 0 3px var(--focus-ring); }
+  100% { box-shadow: inset 0 3px 0 var(--ribbon-context); }
+}
+
+.document-ribbon__nav-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-block: 5px;
+}
+
+.document-ribbon__view-note {
+  max-width: 22ch;
+  color: var(--ribbon-muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.draft-view-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.draft-view-switch__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg-secondary);
+  font: 500 0.78rem/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.draft-view-switch__button:hover {
+  color: var(--fg);
+}
+
+.draft-view-switch__button.is-active {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.draft-view-switch__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#draft-ribbon-toggle[aria-expanded="false"] .ribbon-icon {
+  transform: rotate(180deg);
+}
+
+/* ---- Panels and groups -------------------------------------------------- */
+
+.document-ribbon__panel {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  padding: 6px 4px 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* When the groups are wider than the window, a shadow at the cut edge
+     shows there is more to scroll to. */
+  background:
+    linear-gradient(to right, var(--surface-subtle) 40%, transparent) left / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--surface-subtle) 40%, transparent) right / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--gray-900) 22%, transparent), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--gray-900) 22%, transparent), transparent) right / 12px 100% no-repeat scroll,
+    var(--surface-subtle);
+  scrollbar-width: thin;
+}
+
+.document-ribbon__panel--context {
+  box-shadow: inset 0 3px 0 var(--ribbon-context-soft);
+}
+
+.document-ribbon__group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.document-ribbon__group + .document-ribbon__group {
+  border-inline-start: 1px solid var(--ribbon-line);
+}
+
+.document-ribbon__group-label {
+  margin-top: auto;
+  padding-top: 3px;
+  color: var(--ribbon-muted);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.document-ribbon__body {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  min-height: var(--ribbon-body);
+}
+
+.document-ribbon__group > .document-ribbon__stack,
+.document-ribbon__group > .document-ribbon__gallery {
+  min-height: calc(var(--ribbon-row) * 2 + 2px);
+}
+
+.document-ribbon__stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+
+.document-ribbon__group > .document-ribbon__stack:only-of-type {
+  min-height: var(--ribbon-body);
+}
+
+.document-ribbon__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--ribbon-row);
+  white-space: nowrap;
+}
+
+.document-ribbon__divider {
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin-inline: 3px;
+  background: var(--border);
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+
+.document-ribbon .rb,
+.ribbon-menu .rb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ribbon-row);
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.document-ribbon .rb--icon {
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+}
+
+.document-ribbon .rb:enabled:hover,
+.document-ribbon .rb-tile:enabled:hover,
+.ribbon-menu .rb:enabled:hover {
+  background: var(--ribbon-hover);
+  border-color: var(--border-subtle);
+}
+
+.document-ribbon .rb:enabled:active {
+  background: var(--surface-active);
+}
+
+.document-ribbon .rb[aria-pressed="true"],
+.document-ribbon .rb.is-active {
+  border-color: var(--ribbon-pressed-border);
+  background: var(--ribbon-pressed);
+  color: var(--accent-text);
+}
+
+.document-ribbon .rb--large {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 56px;
+  max-width: 82px;
+  height: var(--ribbon-body);
+  padding: 8px 5px 4px;
+  white-space: normal;
+}
+
+.document-ribbon .rb--large .rb__label {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.document-ribbon .rb .ribbon-icon {
+  color: var(--fg-secondary);
+}
+
+.document-ribbon .rb--large .ribbon-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--fg);
+}
+
+.document-ribbon .rb--danger .ribbon-icon {
+  color: var(--danger-text);
+}
+
+.document-ribbon .rb[aria-pressed="true"] .ribbon-icon,
+.document-ribbon .rb.is-active .ribbon-icon {
+  color: currentcolor;
+}
+
+/* Nothing to compare yet: the list stays out of the way. */
+.document-ribbon select:empty {
+  display: none;
+}
+
+.document-ribbon .rb:focus-visible,
+.document-ribbon .rb-tile:focus-visible,
+.document-ribbon select:focus-visible,
+.document-ribbon input:focus-visible,
+.document-ribbon__tabs button:focus-visible,
+.draft-view-switch__button:focus-visible,
+.document-status :focus-visible,
+.ribbon-menu :focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: -1px;
+}
+
+/* A control the current view cannot use. */
+.document-ribbon :is(.rb, .rb-tile, select, input):disabled,
+.document-ribbon .rb-field:has(> :is(select, input):disabled),
+.document-ribbon .rb-check:has(> input:disabled) {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.document-ribbon .rb-check:has(> input:disabled) input {
+  cursor: not-allowed;
+}
+
+/* Split buttons: the main half acts, the arrow opens choices. */
+.rb-split {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.rb-split:hover:has(.rb:enabled) {
+  border-color: var(--border-subtle);
+}
+
+.document-ribbon .rb-split .rb {
+  border: 0;
+  border-radius: 0;
+}
+
+.document-ribbon .rb-split__main {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.document-ribbon .rb-split__arrow {
+  width: 14px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.rb-split--large {
+  flex-direction: column;
+}
+
+.document-ribbon .rb-split--large .rb--large {
+  height: calc(var(--ribbon-body) - 14px);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.document-ribbon .rb-split--large .rb-split__arrow {
+  width: auto;
+  height: 14px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.rb-swatch {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  left: 6px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--swatch, var(--fg));
+  box-shadow: 0 0 0 0.5px var(--border-strong);
+}
+
+/* Selects and text fields with an icon label. */
+.document-ribbon select,
+.document-ribbon input[type="text"] {
+  height: 24px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.document-ribbon select:enabled:hover,
+.document-ribbon input[type="text"]:enabled:hover {
+  border-color: var(--border-control-hover);
+}
+
+.document-ribbon #draft-font-family {
+  width: 150px;
+}
+
+.document-ribbon #draft-font-size {
+  width: 66px;
+}
+
+.document-ribbon #draft-line-spacing,
+.document-ribbon [data-ribbon-value="spacing"] {
+  width: 64px;
+}
+
+.document-ribbon #draft-paragraph-style {
+  width: 128px;
+}
+
+.document-ribbon input[type="text"] {
+  width: 190px;
+}
+
+.rb-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-secondary);
+}
+
+.rb-field--text {
+  width: 104px;
+}
+
+.rb-field__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-secondary);
+  font-size: 0.78rem;
+}
+
+.rb-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ribbon-row);
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.rb-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.rb-check .ribbon-icon,
+.rb-field .ribbon-icon {
+  color: var(--fg-secondary);
+}
+
+.document-ribbon__stack--fields .document-ribbon__row {
+  gap: 6px;
+}
+
+.rb-segmented {
+  gap: 0;
+}
+
+.document-ribbon .rb-segmented .rb {
+  min-width: 42px;
+  justify-content: center;
+  border-color: var(--border-subtle);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.document-ribbon .rb-segmented .rb + .rb {
+  margin-inline-start: -1px;
+}
+
+.document-ribbon .rb-segmented .rb:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.document-ribbon .rb-segmented .rb:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.document-ribbon .rb-segmented .rb[aria-pressed="true"] {
+  position: relative;
+  z-index: 1;
+}
+
+.document-ribbon .draft-badge {
+  min-width: 18px;
+  height: 16px;
+  margin-inline-start: 2px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-active);
+  color: var(--fg-secondary);
+  font-size: 0.68rem;
+  line-height: 16px;
+}
+
+.document-ribbon .rb.is-active .draft-badge {
+  background: var(--accent);
+  color: var(--fg-on-solid);
+}
+
+/* ---- Galleries ---------------------------------------------------------- */
+
+.document-ribbon__gallery {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.document-ribbon .rb-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 64px;
+  height: 52px;
+  padding: 3px 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--fg);
+  font: 0.6875rem/1.1 var(--font-sans);
+  cursor: pointer;
+}
+
+.document-ribbon .rb-tile[aria-pressed="true"] {
+  border-color: var(--accent-border-strong);
+  box-shadow: inset 0 0 0 1px var(--accent-border-strong);
+  background: var(--ribbon-pressed);
+}
+
+.document-ribbon__group--styles .document-ribbon__row {
+  margin-top: 3px;
+}
+
+.document-ribbon__style-preview {
+  display: grid;
+  place-items: center;
+  min-height: 24px;
+  overflow: hidden;
+  max-width: 60px;
+  font-family: var(--font-document);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.document-ribbon__style-preview.heading-one { color: var(--sky-800); font-size: 1.05rem; font-weight: 700; }
+.document-ribbon__style-preview.heading-two { color: var(--sky-800); font-size: 0.98rem; font-weight: 600; }
+.document-ribbon__style-preview.heading-three { color: var(--sky-700); font-size: 0.92rem; font-weight: 600; font-style: italic; }
+.document-ribbon__style-preview.title { font-size: 1.15rem; }
+.document-ribbon__style-preview.subtitle { color: var(--fg-secondary); font-size: 0.92rem; }
+.document-ribbon__style-preview.quote { padding-left: 4px; border-left: 2px solid var(--sky-500); color: var(--fg-secondary); font-style: italic; }
+
+.document-ribbon .rb-tile[data-table-style] { width: 78px; }
+
+.document-ribbon__table-preview {
+  display: grid;
+  grid-template: repeat(3, 7px) / repeat(3, 14px);
+  gap: 1px;
+  padding: 1px;
+  background: var(--border-control-hover);
+}
+
+.document-ribbon__table-preview i { background: var(--surface); }
+[data-table-style="header"] .document-ribbon__table-preview i:nth-child(-n+3),
+[data-table-style="column"] .document-ribbon__table-preview i:nth-child(3n+1),
+[data-table-style="both"] .document-ribbon__table-preview i:is(:nth-child(-n+3), :nth-child(3n+1)) { background: var(--sky-300); }
+
+/* Filing tab: catalog entries, built by lib/document-ribbon.js. */
+.document-ribbon__group--catalog .document-ribbon__stack {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, var(--ribbon-row));
+  gap: 1px 2px;
+}
+
+/* ---- Menus (Popover API) ---------------------------------------------- */
+
+.ribbon-menu {
+  inset: auto;
+  min-width: 180px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.ribbon-menu__title {
+  margin: 0 0 8px;
+  color: var(--ribbon-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ribbon-menu__swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 24px);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ribbon-menu__swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.ribbon-menu__swatch:hover,
+.ribbon-menu__swatch[aria-checked="true"] {
+  outline: 2px solid var(--accent-indicator);
+  outline-offset: 1px;
+}
+
+.ribbon-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ribbon-menu__item:hover {
+  background: var(--ribbon-hover);
+}
+
+.ribbon-table-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 18px);
+  gap: 3px;
+}
+
+.ribbon-table-grid button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 2px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.ribbon-table-grid button.is-lit {
+  border-color: var(--accent-border-strong);
+  background: var(--accent-soft);
+}
+
+.ribbon-menu__symbols {
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  gap: 3px;
+}
+
+.ribbon-menu__symbols button {
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--fg);
+  font: 1.05rem/1 var(--font-document);
+  cursor: pointer;
+}
+
+.ribbon-menu__symbols button:hover {
+  border-color: var(--accent-border-strong);
+  background: var(--accent-soft);
+}
+
+.ribbon-word-count {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 24px;
+  margin: 0;
+}
+
+.ribbon-word-count dt {
+  color: var(--fg-secondary);
+}
+
+.ribbon-word-count dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---- Status bar --------------------------------------------------------- */
+
+.document-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 28px;
+  padding: 1px 10px;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface-subtle);
+  color: var(--fg-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.document-status button {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.document-status button:hover {
+  background: var(--ribbon-hover);
+}
+
+.document-status__mode { margin-inline-start: auto; }
+
+.document-status__zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.document-status__zoom input {
+  width: clamp(54px, 9vw, 116px);
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.document-status__zoom button {
+  min-width: 22px;
+  padding: 1px 3px;
+}
+
+.document-status__zoom [data-ribbon-action="fit"] { min-width: 42px; }
+
+/* ---- Rulers ------------------------------------------------------------- */
+
+@media screen {
+  #submission-document-editor:has(.document-ruler:not([hidden])) {
+    --document-canvas-padding: clamp(24px, 3vw, 32px);
+  }
+
+  .document-ruler {
+    --ruler-quarter: calc(24px * var(--editor-paper-scale, 1));
+    --ruler-margin: calc(var(--ruler-margin-px, 96px) * var(--editor-paper-scale, 1));
+
+    z-index: 1;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    color: var(--fg-muted);
+    font: 10px/1 var(--font-sans);
+    pointer-events: none;
+  }
+
+  .document-ruler--horizontal {
+    position: sticky;
+    top: 0;
+    width: var(--ruler-paper-width, 100%);
+    height: 19px;
+    margin: 0 auto 8px;
+  }
+
+  .document-ruler--vertical {
+    position: absolute;
+    inset-block-start: 43px;
+    inset-inline-start: max(calc(var(--document-canvas-padding) - 22px), calc((100% - var(--ruler-paper-width, 100%)) / 2 - 22px));
+    width: 18px;
+    height: calc(var(--ruler-height-px, 1056px) * var(--editor-paper-scale, 1));
+  }
+
+  .document-ruler__measure {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .document-ruler--horizontal .document-ruler__measure {
+    background:
+      repeating-linear-gradient(90deg, var(--fg-subtle) 0 1px, transparent 1px var(--ruler-quarter)) bottom / 100% 4px no-repeat,
+      linear-gradient(90deg, var(--surface-hover) 0 var(--ruler-margin), transparent var(--ruler-margin) calc(100% - var(--ruler-margin)), var(--surface-hover) 0);
+  }
+
+  .document-ruler--vertical .document-ruler__measure {
+    background:
+      repeating-linear-gradient(var(--fg-subtle) 0 1px, transparent 1px var(--ruler-quarter)) right / 4px 100% no-repeat,
+      linear-gradient(var(--surface-hover) 0 var(--ruler-margin), transparent var(--ruler-margin) calc(100% - var(--ruler-margin)), var(--surface-hover) 0);
+  }
+
+  .document-ruler__measure span { position: absolute; }
+  .document-ruler--horizontal span { top: 1px; transform: translateX(-50%); }
+  .document-ruler--vertical span { left: 1px; transform: translateY(-50%); }
+}
+
+@media (max-width: 720px) {
+  .document-ribbon__view-note {
+    display: none;
+  }
+
+  .document-ribbon__qat {
+    display: none;
+  }
+}
+
+@media print {
+  .document-ribbon,
+  .document-status,
+  .document-ruler {
+    display: none;
+  }
+}
+
+/* ---- Messages ------------------------------------------------------------ */
+
+.document-status__message,
+.document-ribbon__message {
+  overflow: hidden;
+  color: var(--fg-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-status__message {
+  min-width: 0;
+  max-width: 48ch;
+}
+
+.document-status__message[data-tone="error"],
+.document-ribbon__message[data-tone="error"] {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+
+.document-status__message[data-tone="info"],
+.document-ribbon__message[data-tone="info"] {
+  color: var(--fg);
+}
+
+/* The tab row carries messages in Structure view only; Document view has
+   its status bar. */
+.document-ribbon[data-view="document"] .document-ribbon__message {
+  display: none;
+}
+
+.document-ribbon__message {
+  max-width: 34ch;
+  font-size: 0.75rem;
+}
+
+/* In Structure view the save state stays in the status line; the tab row
+   keeps its note about greyed tools unless there is news. */
+.document-ribbon__message[data-tone="save"] {
+  display: none;
+}
+
+.document-ribbon__message:not([hidden], [data-tone="save"]) + .document-ribbon__view-note {
+  display: none;
+}
+
+.ribbon-menu:focus {
+  outline: none;
+}
+
+/* A narrow ribbon (panels open, a small window): the view switch keeps its
+   names -- choosing Document or Structure is the editor's main choice --
+   the Structure note steps aside and the tabs scroll. */
+@container ribbon (max-width: 1080px) {
+  .document-ribbon__view-note {
+    display: none;
+  }
+
+  .draft-view-switch__button {
+    padding: 0 7px;
+  }
+
+  .document-ribbon__tabs button {
+    padding: 0 8px;
+  }
+}
+
+@container ribbon (max-width: 760px) {
+  .document-ribbon__qat {
+    display: none;
+  }
+}

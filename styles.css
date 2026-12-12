@@ -1,0 +1,17 @@
+/*
+ * ClassAct stylesheet entry point. Order matters: tokens, then element
+ * defaults, shared components, the app shell, screen layouts, and the
+ * submission flow last so its scoped rules can refine shared components.
+ */
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/shell.css";
+@import "./styles/screens.css";
+@import "./styles/filings.css";
+@import "./styles/data.css";
+@import "./styles/timeline.css";
+@import "./styles/submissions.css";
+@import "./styles/document-ribbon.css";
+@import "./styles/editor-chrome.css";
+@import "./styles/workspace.css";

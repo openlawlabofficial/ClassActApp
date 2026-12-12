@@ -1,0 +1,83 @@
+courtHeading p1 spacing=1.15 before=0
+  heading align=center p1 :: "UNITED STATES DISTRICT COURT"  {courtName="UNITED STATES DISTRICT COURT"}
+  heading align=center p1 :: "EASTERN DISTRICT OF VIRGINIA"  {courtDivision="EASTERN DISTRICT OF VIRGINIA"}
+  heading align=center p1 :: "Alexandria Division"  {courtDivision="Alexandria Division"}
+captionBlock p1 spacing=1.15 before=14 caseNumber="Case No. 1:26-cv-00890" documentTitle="JOINT STIPULATION TO EXTEND TIME TO RESPOND TO THE AMENDED COMPLAINT"
+  splitLine line=caption-row p1
+    splitLineSegment :: "HARBOR POINT TRUST,"  {partyName#1="HARBOR POINT TRUST"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Plaintiff,"  {partyRole="Plaintiff"}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace width=0.9
+    splitLineSegment :: "Case No. 1:26-cv-00890"  {caseNumber="1:26-cv-00890"}
+  splitLine line=caption-row p1
+    splitLineSegment :: "v."
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "BLUE RIDGE INSURANCE CO.,"  {partyName#2="BLUE RIDGE INSURANCE CO."}
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    structuralElement role=caption-brace
+  splitLine line=caption-row p1
+    splitLineSegment :: "Defendant."  {partyRole="Defendant"}
+    structuralElement role=caption-brace
+  structuralElement role=caption-rule
+titleBlock p1 spacing=1.15 before=14
+  heading align=center p1 :: "JOINT STIPULATION TO EXTEND TIME TO RESPOND\nTO THE AMENDED COMPLAINT"  {documentTitle="JOINT STIPULATION TO EXTEND TIME TO RESPOND\nTO THE AMENDED COMPLAINT"}
+paragraph p1 first=36 before=5 :: "Plaintiff Harbor Point Trust and Defendant Blue Ridge Insurance Co. stipulate as follows:"
+paragraph p1 first=36 before=0 :: "1. Plaintiff filed its Amended Complaint on December 1, 2026."
+paragraph p1 first=36 before=0 :: "2. The parties agree that Defendant shall answer or otherwise respond to the Amended Complaint on or before February 15, 2027."
+paragraph p1 first=36 before=0 :: "IT IS SO STIPULATED."
+signatureBlock p1 spacing=1.15 before=5 signerName="Priya N. Raman (VSB No. 77001)"
+  splitLine line=date-line p1
+    splitLineSegment :: "Dated: January 20, 2027"  {signingDate="January 20, 2027"}
+    splitLineSegment :: "COASTAL LITIGATION LLP"  {signerFirm="COASTAL LITIGATION LLP"}
+  paragraph p1 indent=252 :: "By: /s/ Priya N. Raman"  {electronicSignature="/s/ Priya N. Raman"}
+  paragraph p1 indent=252 :: "Priya N. Raman (VSB No. 77001)"  {signerName="Priya N. Raman (VSB No. 77001)"}
+  paragraph p1 indent=252 :: "Attorneys for Plaintiff"  {representedParty#3="Plaintiff"}
+signatureBlock p2 spacing=1.15 before=0 signerName="Owen L. Castellanos (VSB No. 81234)"
+  splitLine line=date-line p2
+    splitLineSegment :: "Dated: January 20, 2027"  {signingDate="January 20, 2027"}
+    splitLineSegment :: "MERIDIAN DEFENSE GROUP"  {signerFirm="MERIDIAN DEFENSE GROUP"}
+  paragraph p2 indent=252 :: "By: /s/ Owen L. Castellanos"  {electronicSignature="/s/ Owen L. Castellanos"}
+  paragraph p2 indent=252 :: "Owen L. Castellanos (VSB No. 81234)"  {signerName="Owen L. Castellanos (VSB No. 81234)"}
+  paragraph p2 indent=252 :: "Attorneys for Defendant"  {representedParty#4="Defendant"}
+orderBlock p2 before=19
+  heading align=center p2 before=0 :: "[PROPOSED] ORDER"
+  paragraph p2 first=36 before=0 :: "Pursuant to the parties' stipulation, IT IS SO ORDERED."
+  signatureBlock p2 spacing=1.15 before=19 signerName="Hon. Lucia M. Ferrante" signerTitle="United States District Judge"
+    splitLine line=date-line p2
+      splitLineSegment :: "Dated: ____________________"  {signingDate="____________________"}
+      splitLineSegment :: "______________________________"
+    paragraph p2 indent=252 :: "Hon. Lucia M. Ferrante"  {signerName="Hon. Lucia M. Ferrante"}
+    paragraph p2 indent=252 :: "United States District Judge"  {signerTitle="United States District Judge"}
+--- sourceLayout
+{
+  "pageCount": 2,
+  "lineSpacing": 2,
+  "footerText": null,
+  "headerText": null,
+  "pageNumbers": [
+    {
+      "page": 1,
+      "text": "1"
+    },
+    {
+      "page": 2,
+      "text": "2"
+    }
+  ],
+  "pageNumberPosition": "bottom-center",
+  "margins": {
+    "left": 72,
+    "right": 540.3
+  },
+  "pageWidth": 612,
+  "pageHeight": 792
+}

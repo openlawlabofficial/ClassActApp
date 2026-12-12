@@ -1,0 +1,21 @@
+# OCR runtime for api/recap/layout-ocr.py. The vendored OCR packages use
+# headless OpenCV. See api/_vendor/README.md for sources and model provenance.
+opencv-python-headless==4.10.0.84
+numpy==2.5.2
+onnxruntime==1.29.0
+pillow==12.3.0
+pyyaml==6.0.3
+pyclipper==1.4.0
+shapely==2.1.2
+six==1.17.0
+tqdm==4.70.0
+
+# RapidLayout configuration, logging and model or image downloads.
+omegaconf==2.3.1
+antlr4-python3-runtime==4.9.3
+colorlog==6.12.0
+requests==2.34.2
+urllib3==2.7.0
+certifi==2026.7.22
+idna==3.19
+charset-normalizer==3.5.1
