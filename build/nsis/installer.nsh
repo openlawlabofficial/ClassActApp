@@ -16,7 +16,7 @@
 
 !include nsDialogs.nsh
 !include LogicLib.nsh
-!include "nsis/shell-shortcuts.nsh"
+!include "${__FILEDIR__}\shell-shortcuts.nsh"
 
 !ifndef BUILD_UNINSTALLER
   Var ClassActDesktopShortcut
